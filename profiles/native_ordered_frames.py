@@ -7,7 +7,7 @@ The existing singleton-frame binding retains its original admission rules.
 import hashlib
 import torch
 from .cohort import require_cohort
-from .native import MingResponseAdapter, PreparedResponse, _cuda_rng_devices, learning_rate_overrides
+from .native import MingResponseAdapter, PreparedResponse, _cuda_rng_devices, learning_rate_overrides, require_edit_signal
 
 FEATURE_PROFILE = 'ming-ordered-target-frames-v1'
 GRAPH = '''field = reshape(response, $packed_channels, $height, $width_px)
@@ -117,6 +117,7 @@ def build_hndl_game(adapter, prepared_rows, conditions, *, feature_profile=None,
             or any(tuple(t.shape) != shape or t.dtype != torch.float32 or t.requires_grad or not torch.isfinite(t).all()
                    for r in rows for t in (r.target, r.neutral))):
         raise ValueError('Ming ordered rows require identical finite frozen FP32 native5D geometry with2..5 target frames')
+    require_edit_signal(rows)
     if (not isinstance(conditions, torch.Tensor) or conditions.ndim != 2
             or conditions.shape[0] != len(rows) or conditions.shape[1] < 1
             or conditions.dtype != torch.float32 or conditions.requires_grad or not torch.isfinite(conditions).all()):

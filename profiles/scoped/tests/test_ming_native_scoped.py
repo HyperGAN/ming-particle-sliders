@@ -148,6 +148,17 @@ def test_new_ONE_update_whole_FULL_optimizers_RNG_and_RAW_native_no_init(staged,
         assert output.shape==(1,2,2,4,4)and torch.isfinite(output).all()and torch.equal(before,torch.get_rng_state())
         assert equal(base,inferred.model.state_dict())
 
+def test_cache_refuses_all_neutral_prepared_responses(staged):
+    from ming_native_scoped.cache import restore, validate_prepared
+
+    options, _, _ = staged
+    packet = torch.load(options['cache'].path, map_location='cpu', weights_only=True)
+    prepared = [restore(row, 'cpu') for row in packet['rows']]
+    controls = [replace(row, target=row.neutral.clone()) for row in prepared]
+    with pytest.raises(ValueError, match='teacher response different from its neutral'):
+        validate_prepared(controls, packet['conditions'], options['config'])
+
+
 def test_new_early_intent_cache_EMA_refusal_and_retryable_foreign_safe_cleanup(staged,monkeypatch):
     options,root,_=staged;calls=[]
     def forbidden(request):calls.append(request);raise AssertionError('bad intent reached native component factory')

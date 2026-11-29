@@ -31,11 +31,11 @@ ORIGINAL_SOURCES = {'__init__.py': {'file': '__init__.py',
                        'bytes': 20935,
                        'sha256': '63337e024c27dd41860269f89f6f636bc3fcd222871aa87c9ec457aa0341a8f9'},
  'native.py': {'file': 'native.py',
-               'bytes': 17733,
-               'sha256': '36364376d12011123640ad206c92ec7505b9682470fa1ca9e86961cfa3f0210e'},
+               'bytes': 17970,
+               'sha256': 'aada762223dad9ec41efd0b47b83101f9c595d0231d79fd4c3ecab2241a70d54'},
  'ordered_frames.py': {'file': 'ordered_frames.py',
-                       'bytes': 7271,
-                       'sha256': '41f55673f53771235909c3b8b3ae4e2d6351e72096dccd8722378811a3271f66'}}
+                       'bytes': 7322,
+                       'sha256': 'bd005a3a70c927c82c3c97c518c096174d13af81828fb9124f9e23fd62afd27d'}}
 
 CORE_SOURCES = {'engine.py': {'file': 'engine.py',
                'bytes': 50353,
