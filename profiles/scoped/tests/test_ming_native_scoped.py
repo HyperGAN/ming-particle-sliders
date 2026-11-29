@@ -229,3 +229,28 @@ def test_new_early_intent_cache_EMA_refusal_and_retryable_foreign_safe_cleanup(s
     with pytest.raises(RuntimeError,match='foreign Ming requires-grad'):flagged.close()
     assert parameter.requires_grad and flagged.attachment.pending_owner
     parameter.requires_grad_(False);flagged.close();assert flagged.closed
+
+
+def test_scoped_signed_raw_merge_preserves_native_ordered_response(staged):
+    from ming_native_merge import merge
+
+    options, root, _ = staged
+    sources = []
+    responses = []
+    for i, weight in enumerate((1.5, -0.25)):
+        with opened(staged, f"source-{i}") as training:
+            row = training.game.rows[0].row
+            with torch.no_grad():
+                for layer in training.slider.unet_loras:
+                    layer.lora_up.weight.fill_(0.2 + i)
+            raw = training.export(root / f"source-{i}.pt")
+        admission = dict(component_factory=component_factory, owner_admission=lambda request: True)
+        with open_inference(raw, **admission) as single:
+            base = single.response(row, strength=0)
+            responses.append(weight * (single.response(row) - base))
+        sources.append(dict(path=raw.path, weight=weight))
+    out = root / "sum.safetensors"
+    merge(dict(sources=sources, output=out))
+    with merge.open_inference(out, **admission) as summed:
+        torch.testing.assert_close(summed.response(row, strength=0), base)
+        torch.testing.assert_close(summed.response(row, strength=0.75), base + .75 * sum(responses))

@@ -304,3 +304,13 @@ intervals, respectively. Both gates tied OFF and their own realized-dose
 constants on all four cases. Three cases scored 1.0 in every arm and the
 fourth scored 5/6. All 18 distinct images passed independent integrity.
 [Full-panel scores and exact replay strengths](evidence/crisp-layer1-raw256-full-four-case-replication.json)
+
+## Merge ordered native response adapters
+
+The optional explicit scoped native profile provides the `ming-image` merge backend. Install its `merge` extra in the scoped environment and run
+
+```sh
+particle-slider-merge --model ming-image --slider ink.pt 1 --slider wash.pt -0.25 --out mixed.safetensors
+```
+
+Pass the result to `particle_slider_merging.task.open_merged_inference(path, component_factory=..., owner_admission=..., operation="response")` in a context manager. Call `session.response(row, strength=...)` with an original ordered velocity row. The scoped owner checks every underlying RAW receipt before it activates the signed factors and preserves its original base and target parameters. Finished RGBA rendering remains a staged capability.
