@@ -11,4 +11,11 @@ dependencies = ["ming-particle-sliders-native==0.2.0.dev3", "particlegan==0.11.1
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["ming_native_scoped*"]
+include = ["ming_native_scoped*", "ming_native_merge*"]
+
+[project.entry-points."particle_sliders.merge_backends"]
+ming-image = "ming_native_merge:merge"
+ming = "ming_native_merge:merge"
+
+[project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
