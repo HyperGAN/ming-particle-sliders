@@ -12,6 +12,16 @@ pytestmark = pytest.mark.skipif(COHORT.product_identity()['namespace'] != 'ming_
                                 reason='separate exact core0.12/PG0.11.1/HyperGAN/HNDL environment required')
 
 
+def test_training_rejects_teacher_bank_with_only_neutral_responses():
+    from dataclasses import replace
+
+    _, _, adapter = fixture(profile=PROFILE)
+    prepared = [adapter.prepare(row(offset)) for offset in (0., .3)]
+    controls = [replace(item, target=item.neutral.clone()) for item in prepared]
+    with pytest.raises(ValueError, match='teacher response different from its neutral'):
+        build_hndl_game(adapter, controls, torch.ones(2, 1), total_steps=4)
+
+
 def game():
     model, lora, adapter = fixture(profile=PROFILE)
     rows = [adapter.prepare(row(offset)) for offset in (0., .3)]

@@ -129,6 +129,16 @@ def test_profile_and_invalid_rows_refuse_before_graph(monkeypatch):
         ordered.build_hndl_game(adapter, rows, conditions[:1], feature_profile=ordered.FEATURE_PROFILE, total_steps=4)
 
 
+def test_training_rejects_all_neutral_teachers_but_accepts_mixed_controls():
+    _, adapter, rows, conditions = make()
+    controls = [replace(row, target=row.neutral.clone()) for row in rows]
+    options = dict(feature_profile=ordered.FEATURE_PROFILE, total_steps=4, critic_width=4)
+    with pytest.raises(ValueError, match='teacher response different from its neutral'):
+        ordered.build_hndl_game(adapter, controls, conditions, **options)
+    game = ordered.build_hndl_game(adapter, [controls[0], rows[1]], conditions, **options)
+    assert game.completed_steps == 0
+
+
 def test_fixed_frame_geometry_refuses_changed_batch_feature_shape():
     critic = ordered.OrderedFrameCritic((1,2,2,8,8), 2, feature_profile=ordered.FEATURE_PROFILE, width=4)
     with pytest.raises(ValueError, match='geometry changed'):

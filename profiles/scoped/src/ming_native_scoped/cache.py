@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 from particle_sliders.backends import PreparedResponse,ResponseRow
 from ming_native.constants import BASE_MODEL_ID
-from ming_native.native import UPSTREAM_COMMIT,_check_condition
+from ming_native.native import UPSTREAM_COMMIT,_check_condition,require_edit_signal
 from ming_native.ordered_frames import FEATURE_PROFILE
 from . import PROFILE,ownership
 from .util import canonical,read_packet,save_packet,source_record,tree
@@ -64,6 +64,7 @@ def validate_prepared(prepared,conditions,config):
         for condition in(row.neutral,row.positive):_check_condition(condition,row.latent)
         if row.negative is not None:_check_condition(row.negative,row.latent)
         for value in(row.latent,row.timestep,row.neutral,row.positive,row.negative,item.target,item.neutral):finite(value)
+    require_edit_signal(prepared)
     # The actual original Ming route supplied one constant feature per row.
     # It is bound verbatim rather than deriving a new semantic feature vector.
     if (not isinstance(conditions,torch.Tensor)or conditions.shape!=(len(prepared),1)

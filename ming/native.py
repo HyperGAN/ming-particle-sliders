@@ -266,6 +266,11 @@ class MingHNDLCritic(torch.nn.Module):
         return self.critic(response.squeeze(2), condition)
 
 
+def require_edit_signal(rows):
+    if all(torch.equal(row.target, row.neutral) for row in rows):
+        raise ValueError('Ming training requires at least one teacher response different from its neutral')
+
+
 def build_hndl_game(adapter, prepared_rows, conditions, *, total_steps, seed=7, batch_size=2, critic_width=32):
     """Opt-in new cohort only. Shared PG owns every objective, optimizer and step.
 
@@ -285,6 +290,7 @@ def build_hndl_game(adapter, prepared_rows, conditions, *, total_steps, seed=7, 
     if any(tuple(t.shape) != shape or t.dtype != torch.float32 or t.requires_grad or not torch.isfinite(t).all()
            for r in rows for t in (r.target, r.neutral)):
         raise ValueError('Ming response rows must share finite frozen geometry')
+    require_edit_signal(rows)
     if (not isinstance(conditions, torch.Tensor) or conditions.ndim != 2 or
             conditions.shape[0] != len(rows) or conditions.shape[1] < 1 or
             conditions.dtype != torch.float32 or conditions.requires_grad or not torch.isfinite(conditions).all()):

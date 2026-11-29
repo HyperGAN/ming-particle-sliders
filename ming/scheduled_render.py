@@ -155,6 +155,10 @@ def render(pipeline, *, scale_adapter, step_gains=None, gate_plan=None, strength
     widths = None
     decisions = []
 
+    def check_sigmas(index):
+        if scheduler.sigmas[index:index + 2].detach().cpu().tolist() != sigmas[index:index + 2]:
+            raise RuntimeError("Ming sigma grid changed during the native schedule")
+
     def check_native_interval(index):
         nonlocal scheduler, sigmas, widths
         if scheduler is None:
@@ -170,6 +174,7 @@ def render(pipeline, *, scale_adapter, step_gains=None, gate_plan=None, strength
         if (pipeline.scheduler is not scheduler or scheduler.begin_index not in (None, 0)
                 or scheduler.step_index != (index if index else None)):
             raise RuntimeError("Ming schedule must run before each original native solver interval")
+        check_sigmas(index)
 
     def native_gate(args, index):
         if len(args) < 2:
@@ -218,8 +223,8 @@ def render(pipeline, *, scale_adapter, step_gains=None, gate_plan=None, strength
         if capture_grid and (pipeline.scheduler is not scheduler or scheduler.step_index != index + 1
                              or not isfinite(native_timestep) or native_timestep != float(scheduler.timesteps[index])):
             raise RuntimeError("Ming scheduler did not complete the original native interval")
-        if record_native_grid and scheduler.sigmas[index:index + 2].detach().cpu().tolist() != sigmas[index:index + 2]:
-            raise RuntimeError("Ming sigma grid changed during the native schedule")
+        if capture_grid:
+            check_sigmas(index)
         native_timesteps.append(native_timestep)
         if callback_on_step_end is not None:
             return callback_on_step_end(owner, index, timestep, values)

@@ -103,6 +103,13 @@ conditioning. Shared APIs own GAN updates, exports and exact checkpoint restore.
 CLI loading, production conditioning, signed semantic axes, multiframe
 training and rendering remain pending. See [the capability audit](docs/capability-audit.md).
 
+The native game and scoped training cache require at least one measured target
+field that differs from its neutral field. Individual no-edit controls are
+supported. Scoped caches and checkpoints identify the exact native and helper
+sources. To replay older artifacts, use their recorded checkout. The
+[preceding revision](https://github.com/HyperGAN/ming-particle-sliders/tree/fdbe606d15c1c9a703b12e52267d9b9735beed54)
+contains the prior admission code.
+
 ## ComfyUI
 
 The node is **Ming Particle Slider** (`MingParticleSlider`) under `NTC/Ming`.

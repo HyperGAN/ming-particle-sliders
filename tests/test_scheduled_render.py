@@ -217,6 +217,22 @@ def test_fixed_native_grid_refuses_a_changed_solver_interval(owner):
     assert raw.scale == 1.0 and not model._forward_pre_hooks and not model._forward_hooks
 
 
+def test_gate_refuses_changed_interval_before_applying_the_next_strength(owner, core_wheel):
+    pipe, model, raw, inputs = owner
+    plan = make_plan(scheduled_render, core_wheel, parameter=1)
+
+    def change_next_sigma(owner, index, timestep, values):
+        if index == 0:
+            owner.scheduler.sigmas[2] = owner.scheduler.sigmas[1]
+        return values
+
+    with pytest.raises(RuntimeError, match="sigma grid changed"):
+        scheduled_render.render(pipe, scale_adapter=raw.scaled, gate_plan=plan, strength=0.5,
+                                callback_on_step_end=change_next_sigma, **inputs)
+    assert len(model.inputs) == 1
+    assert raw.scale == 1.0 and not model._forward_pre_hooks and not model._forward_hooks
+
+
 def test_clabs_restarts_each_request_and_closed_scope_survives_error(owner, core_wheel):
     pipe, model, raw, inputs = owner
     direction = torch.zeros(16, 2)
