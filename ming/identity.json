@@ -1,9 +1,9 @@
 {
   "schema": "ming-product-cohort-v1",
   "distribution": "ming-particle-sliders",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "namespace": "ming",
   "profile": "public-current-engine",
   "incompatible_distribution": "ming-particle-sliders-native",
-  "lock_sha256": "0ef6b91e624715b1e833b9d5ca410f03f144eb13658c24eab459ea7da9c1ccb4"
+  "lock_sha256": "c6caa3adbae3b6e3d86c7dbac6fca39303a11ca27986d07b735fa7067aef9814"
 }
