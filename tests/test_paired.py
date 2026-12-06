@@ -11,11 +11,12 @@ from ming.native import UPSTREAM_COMMIT
 from ming.paired import open_inference, open_training
 
 
-def test_tiny_native_ordered_frames_and_raw(tmp_path):
+@pytest.mark.parametrize("channels,frames,side", [(2, 2, 4), (16, 2, 18)], ids=["small", "above-8192"])
+def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
     diffusion = pytest.importorskip("diffusion.transformer")
     generator = pytest.importorskip("diffusion.generator")
     torch.manual_seed(5)
-    dit = diffusion.DiffusionTransformer(in_channels=2, dim=32, n_layers=1, n_refiner_layers=1,
+    dit = diffusion.DiffusionTransformer(in_channels=channels, dim=32, n_layers=1, n_refiner_layers=1,
               n_heads=2, n_kv_heads=2, cap_feat_dim=8, axes_dims=[4, 6, 6],
               axes_lens=[64, 64, 64], alignment_padding_mode="learned", multi_frame_output=True)
     # These leaves are filled from a checkpoint by the official loader. Supply
@@ -27,24 +28,48 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path):
     identity = dict(base_model_id=BASE_MODEL_ID, upstream_commit=UPSTREAM_COMMIT,
                     scope="synthetic-software-only", fixture_base_digest=_hash(model.state_dict()))
     def encoded():
-        return {"embeds": torch.randn(1, 3, 8), "reference_latents": torch.randn(1,2,1,4,4)}
-    rows = [ResponseRow(encoded(), encoded(), None, torch.randn(1,2,2,4,4),
+        return {"embeds": torch.randn(1, 3, 8), "reference_latents": torch.randn(1,channels,1,side,side)}
+    rows = [ResponseRow(encoded(), encoded(), None, torch.randn(1,channels,frames,side,side),
                         timestep=torch.tensor([400.])) for _ in range(2)]
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
         assert game.signature["pg_version"] == "0.16.2"
         assert game.network.particles.shape == (256, 4) and len(game.network.names) == 12
+        assert game.response_shape == (1, channels, frames * side, side)
+        assert game.signature["backend"]["native_response_shape"] == [1, channels, frames, side, side]
+        native = game.backend.backend.prepare(rows[0])
+        field = game.rows[0]
+        assert torch.equal(field.target.reshape_as(native.target), native.target)
+        assert torch.equal(field.neutral.reshape_as(native.neutral), native.neutral)
+        expected_condition = torch.cat((native.target.flatten(1), native.neutral.flatten(1)), dim=1)
+        assert torch.equal(game.conditions[0], expected_condition[0])
+        if channels == 16:
+            assert field.target[0].numel() > 8192
         game.step()
         full = dict(game=deepcopy(game.state_dict()), initialization=report)
         game.step()
         expected, raw, final = game.evaluate(0), game.export_state_dict(), _hash(game.state_dict())
-        assert expected.shape == (1,2,2,4,4) and not torch.equal(expected, game.rows[0].neutral)
+        assert expected.shape == (1, channels, frames, side, side)
+        assert not torch.equal(expected, game.rows[0].neutral.reshape_as(expected))
     with open_training(model, rows, resume=full, **kwargs) as (game, _):
         game.step()
         assert _hash(game.state_dict()) == final
     with open_inference(model, raw, fixture=True, model_identity=identity) as backend:
         actual = backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep)
         assert torch.equal(actual, expected)
+    malformed = deepcopy(raw)
+    malformed["config"]["backend"]["native_response_shape"][2] += 1
+    with pytest.raises(ValueError, match="geometry disagree"):
+        with open_inference(model, malformed, fixture=True, model_identity=identity):
+            pass
+
+    # Historical RAW stored native C,F,H,W directly and had no layout marker.
+    untagged = deepcopy(raw)
+    native_shape = untagged["config"]["backend"].pop("native_response_shape")
+    untagged["config"]["backend"].pop("game_field_layout")
+    untagged["config"]["response_shape"] = native_shape[1:]
+    with open_inference(model, untagged, fixture=True, model_identity=identity) as backend:
+        assert torch.equal(backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep), expected)
     assert _hash(model.state_dict()) == identity["fixture_base_digest"]
     from contextlib import contextmanager
     from ming.train import main as train_main

@@ -1,0 +1,75 @@
+{
+  "archived_raw": {
+    "maximum_absolute_error": 0.0,
+    "native_shape": [
+      1,
+      2,
+      2,
+      4,
+      4
+    ],
+    "opened_by_new_product": true,
+    "original_native_bytes_equal": true,
+    "source": "a0da073ae73bb50fafc88bb1de4733cb146f7017",
+    "updates": 2
+  },
+  "changed_host_source_sha256": "4ea1b9e67ac9a3e81e81818f549e779a510f2b0eaafdf8d824dc09b383486786",
+  "checks": {
+    "checked_malformed_geometry": true,
+    "cli_train_resume_and_infer": true,
+    "exact_full_replay_from_step": 1,
+    "exact_per_row_target_and_neutral_order": true,
+    "native_raw_reopened": true,
+    "raw_native_response_max_error": 0,
+    "stock_updates": 2
+  },
+  "core_revision": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+  "game_layout": "N,C,F*H,W",
+  "gpu": false,
+  "large_game_shape": [
+    1,
+    16,
+    36,
+    18
+  ],
+  "large_native_shape": [
+    1,
+    16,
+    2,
+    18,
+    18
+  ],
+  "large_response_scalars": 10368,
+  "native_layout": "N,C,F,H,W",
+  "particle_gan": "0.16.2",
+  "preset": "unified_v17",
+  "pretrained_quality_measured": false,
+  "prior_large_step_error": "ValueError: too many values to unpack (expected 4)",
+  "prior_product_commit": "a0da073ae73bb50fafc88bb1de4733cb146f7017",
+  "regression_source_sha256": "d655578b5420bbf4048d1bdc3360f7a3305670337411597480cd48566af92aef",
+  "scope": "CPU regression using the pinned upstream DiffusionTransformer and ConditionedTransformer with random tiny weights and matched synthetic teacher conditions",
+  "small_native_shape": [
+    1,
+    2,
+    2,
+    4,
+    4
+  ],
+  "suite": {
+    "current": {
+      "errors": 3,
+      "failed": 43,
+      "passed": 20,
+      "skipped": 48
+    },
+    "new_failed_or_errored_tests": [],
+    "prior": {
+      "errors": 3,
+      "failed": 43,
+      "passed": 19,
+      "skipped": 48
+    },
+    "remaining": "Original artifact/build, pinned cohort, native archive and dependency-stamp tests report the same failures in the current ParticleGAN 0.16.2 wheel environment."
+  },
+  "upstream_ming_source": "3515cd7b1e3049fc517eed7d35020251cd06519a"
+}
