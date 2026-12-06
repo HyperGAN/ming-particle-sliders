@@ -6,7 +6,13 @@ context refiner and main blocks. Rank-16 branches share one 256×4 bank.
 The width-128 spectral-normalized critic receives each ordered candidate
 velocity and its matching target and neutral fields at sigma 0.15. Targets
 retain their native channel and frame order, including when reference
-frames are supplied to the frozen model.
+frames are supplied to the frozen model. At the ParticleGAN boundary, the product
+views each `[N,C,F,H,W]` velocity as `[N,C,F*H,W]`. Target frame `f` and row
+`h` occupy row `f*H+h` in the critic and penalty. The generator, evaluation
+responses and native RAW inference keep the original five axes. FULL and RAW
+record both geometries. For exact replay of a FULL saved before this layout was
+introduced, use [its original program](https://github.com/HyperGAN/ming-particle-sliders/tree/a0da073ae73bb50fafc88bb1de4733cb146f7017).
+Earlier five-axis RAW exports can still be opened directly with `open_inference`.
 
 For a staged native model and its teacher rows, use `ming.paired.open_training`.
 It accepts `ResponseRow` or `PreparedResponse` rows and verifies cached targets
@@ -36,7 +42,7 @@ every update and RAW on completion. Use `--resume RUN/FULL.pt` to continue.
 uses an owner that yields the model, its identity and one native `row`.
 With pinned upstream source available the CPU regression runs two updates
 on a small actual DiffusionTransformer and compares the RAW and resumed
-output. No pretrained quality result is claimed here.
+output. The [large-field regression receipt](docs/paired-large-field.json) also records the native and training shapes, exact archive RAW replay, and the baseline suite comparison. No pretrained quality result is claimed here.
 
 ## Archived training environments
 

@@ -1,6 +1,7 @@
 """Train cycle28 on staged Ming Design-Layer native ordered-frame velocity."""
 
 from contextlib import ExitStack, contextmanager
+from dataclasses import replace
 from hashlib import file_digest, sha256
 from pathlib import Path
 import inspect
@@ -101,6 +102,37 @@ def attachment(model, identity, *, fixture=False):
         yield PairedMingResponse(model, adapter, identity)
 
 
+class MingGameField:
+    """View ordered native frames as a four-dimensional image at the PG boundary."""
+
+    def __init__(self, native, shape):
+        self.backend = native
+        self.network = native.network
+        self.native_shape = tuple(shape)
+        if len(shape) != 5 or shape[0] != 1 or any(n < 1 for n in shape):
+            raise ValueError("Expected a native Ming [1,C,F,H,W] velocity")
+
+    def fold_row(self, prepared):
+        if tuple(prepared.target.shape) != self.native_shape or tuple(prepared.neutral.shape) != self.native_shape:
+            raise ValueError("All Ming teachers must have identical native channel, frame and spatial dimensions")
+        return replace(prepared, target=prepared.target.flatten(2, 3), neutral=prepared.neutral.flatten(2, 3))
+
+    def generated(self, prepared):
+        # The native adapter checks its output against its own full five-axis teacher.
+        native_row = replace(prepared, target=prepared.target.reshape(self.native_shape),
+                             neutral=prepared.neutral.reshape(self.native_shape))
+        return self.backend.generated(native_row).flatten(2, 3)
+
+    def metadata(self):
+        return dict(self.backend.metadata(), native_response_shape=list(self.native_shape),
+                    game_field_layout="N,C,(F*H),W")
+
+
+class MingPairedGame(AnimaV2Game):
+    def evaluate(self, index, *, seed=0):
+        return super().evaluate(index, seed=seed).reshape(self.backend.native_shape)
+
+
 @contextmanager
 def open_training(model, rows, *, model_identity, seed=7, steps=1600, batch=2, fixture=False, resume=None):
     """Train from matched native rows or exact prepared rows supplied by the model owner."""
@@ -119,6 +151,8 @@ def open_training(model, rows, *, model_identity, seed=7, steps=1600, batch=2, f
             if len(prepared) < 2:
                 raise ValueError("Two or more matched native Ming rows are required")
             require_edit_signal(prepared)
+            field = MingGameField(backend, prepared[0].target.shape)
+            fields = [field.fold_row(row) for row in prepared]
             adapter = backend.network
             critic = anima_v2.PairedFormCritic(prepared[0].target.shape[1]).to(device)
             if resume is None:
@@ -129,9 +163,9 @@ def open_training(model, rows, *, model_identity, seed=7, steps=1600, batch=2, f
                 if (not isinstance(report, dict) or report.get("formulation") != anima_v2.PROFILE or
                         report.get("seed") != seed or report.get("source_identity") != model_identity):
                     raise ValueError("Ming FULL has incompatible fresh-initialization lineage")
-            game = AnimaV2Game(backend, prepared, critic, particles=adapter.particles,
-                               conditions=torch.cat([anima_v2.pair_condition(r.target, r.neutral) for r in prepared]),
-                               total_steps=steps, seed=seed, batch_size=batch)
+            conditions = torch.cat([anima_v2.pair_condition(row.target, row.neutral) for row in fields])
+            game = MingPairedGame(field, fields, critic, particles=adapter.particles, conditions=conditions,
+                                  total_steps=steps, seed=seed, batch_size=batch)
             if resume is not None:
                 game.load_state_dict(resume["game"])
             yield game, report
@@ -148,6 +182,18 @@ def open_inference(model, raw, *, model_identity, fixture=False):
                 config["backend"]["model_identity"] != model_identity or
                 config["backend"]["attention"] != list(backend.network.names)):
             raise ValueError("Ming RAW has a different architecture, projection list or model")
+        layout = config["backend"].get("game_field_layout")
+        dims = config["backend"].get("native_response_shape")
+        shape = config.get("response_shape")
+        if not isinstance(shape, (tuple, list)) or any(type(n) is not int or n < 1 for n in shape):
+            raise ValueError("Missing or invalid Ming RAW response geometry")
+        if layout is not None or dims is not None:
+            if (layout != "N,C,(F*H),W" or not isinstance(dims, list) or len(dims) != 5
+                    or any(type(n) is not int or n < 1 for n in dims) or dims[0] != 1
+                    or list(shape) != [dims[1], dims[2] * dims[3], dims[4]]):
+                raise ValueError("Ming RAW native and game response geometry disagree")
+        elif len(shape) != 4:
+            raise ValueError("An untagged Ming RAW requires its original C,F,H,W response geometry")
         _validate_module(backend.network, raw["network"])
         backend.network.load_state_dict(raw["network"], strict=True)
         yield backend
