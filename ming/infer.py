@@ -31,7 +31,11 @@ def build_parser():
     return parser
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, owner=None) -> int:
+    from importlib.metadata import version
+    if version("particlegan") == "0.16.2":
+        from .paired_cli import inference
+        return inference(argv, owner=owner)
     args = build_parser().parse_args(argv)
     loaded = stamp()
     if not args.dry_run:
