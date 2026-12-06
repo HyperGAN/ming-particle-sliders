@@ -1,8 +1,44 @@
-> **Calculated memory planning:** training **132 GiB VRAM / 64 GiB host RAM** (512×512, B=2, BF16 staged DiT; FP32 LoRA/critic); single RAW response **20 GiB VRAM / 64 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
-
-> **Current public source: core 0.16.0 / ParticleGAN 0.16.0.** This is a fresh cohort; older versioned evidence below remains historical. The [earlier adoption record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg095-adoption.md) documents the captured runtime.
-
 # Ming-Image Design-Layer particle sliders
+
+Fresh fits use ParticleGAN 0.16.2 and the `anima-2b-v2` recipe. The native
+Design-Layer transformer has Q/K/V/O projections in its noise refiner,
+context refiner and main blocks. Rank-16 branches share one 256×4 bank.
+The width-128 spectral-normalized critic receives each ordered candidate
+velocity and its matching target and neutral fields at sigma 0.15. Targets
+retain their native channel and frame order, including when reference
+frames are supplied to the frozen model.
+
+For a staged native model and its teacher rows, use `ming.paired.open_training`.
+It accepts `ResponseRow` or `PreparedResponse` rows and verifies cached targets
+against the staged model. The caller supplies the original conditioned
+transformer, frozen weights and base file identities. Native pretrained
+ownership and cache provision remain with the external model runner.
+
+```python
+from ming.paired import open_training, open_inference
+
+with open_training(model, rows, model_identity=identity, steps=1600) as (game, initialization):
+    while game.completed_steps < 1600:
+        game.step()
+    full = {"game": game.state_dict(), "initialization": initialization}
+    raw = game.export_state_dict()
+
+with open_inference(model, raw, model_identity=identity) as runner:
+    velocity = runner.velocity(row.neutral, row.latent, row.timestep, scale=1.)
+```
+
+`ming-train --dry-run` prints the recipe. An installed
+`particle_sliders.ming_owners` entry point supplies a context manager that
+yields the named `model`, `rows` and `model_identity` arguments. Run
+`ming-train --owner NAME --config CONFIG.json --out RUN` to save FULL after
+every update and RAW on completion. Use `--resume RUN/FULL.pt` to continue.
+`ming-infer --owner NAME --config INPUT.json --raw RUN/RAW.pt --out response.pt`
+uses an owner that yields the model, its identity and one native `row`.
+With pinned upstream source available the CPU regression runs two updates
+on a small actual DiffusionTransformer and compares the RAW and resumed
+output. No pretrained quality result is claimed here.
+
+## Archived training environments
 
 **Saved finished-output LR decision:** G0.012 and G0.036 tie at RAW32
 (mean ON−OFF 0.04166666666666666 over four cases). No unique rate or default
