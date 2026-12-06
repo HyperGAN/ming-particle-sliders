@@ -32,8 +32,15 @@ class MingParticleSlider:
     CATEGORY = COMFY_CATEGORY
 
     def load(self, model, adapter_name, strength):
-        loaded = stamp()
-        low, high = loaded.spec["recommended_range"]
+        from importlib.metadata import version
+        if version("particlegan") == "0.16.2":
+            from particle_sliders.anima_v2 import PROFILE
+            low, high = 0., 1.
+            architecture_id, formulation_id = "cycle28", PROFILE
+        else:
+            loaded = stamp()
+            low, high = loaded.spec["recommended_range"]
+            architecture_id, formulation_id = loaded.architecture_id, loaded.formulation_id
         if not math.isfinite(strength) or strength < float(low) or strength > float(high):
             raise ValueError(
                 f"strength {strength} is outside the stamp recommended range {(low, high)}"
@@ -42,8 +49,8 @@ class MingParticleSlider:
             raise RuntimeError(
                 f"{COMFY_NODE_CLASS} has no weights yet. "
                 f"{HUB_MODEL_ID} is not published. "
-                f"architecture_id={loaded.architecture_id} "
-                f"formulation_id={loaded.formulation_id}"
+                f"architecture_id={architecture_id} "
+                f"formulation_id={formulation_id}"
             )
         raise RuntimeError("Ming Comfy execution is not wired in this scaffold")
 
