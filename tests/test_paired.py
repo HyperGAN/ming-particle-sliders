@@ -11,8 +11,7 @@ from ming.native import UPSTREAM_COMMIT
 from ming.paired import open_inference, open_training
 
 
-@pytest.mark.parametrize("channels,frames,side", [(2, 2, 4), (16, 2, 18)], ids=["small", "above-8192"])
-def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
+def native_case(channels, frames, side):
     diffusion = pytest.importorskip("diffusion.transformer")
     generator = pytest.importorskip("diffusion.generator")
     torch.manual_seed(5)
@@ -31,9 +30,15 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
         return {"embeds": torch.randn(1, 3, 8), "reference_latents": torch.randn(1,channels,1,side,side)}
     rows = [ResponseRow(encoded(), encoded(), None, torch.randn(1,channels,frames,side,side),
                         timestep=torch.tensor([400.])) for _ in range(2)]
+    return model, identity, rows
+
+
+@pytest.mark.parametrize("channels,frames,side", [(2, 2, 4), (16, 2, 18)], ids=["small", "above-8192"])
+def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
+    model, identity, rows = native_case(channels, frames, side)
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
-        assert game.signature["pg_version"] == "0.16.2"
+        assert game.signature["pg_version"] == "0.17.0"
         assert game.network.particles.shape == (256, 4) and len(game.network.names) == 12
         assert game.response_shape == (1, channels, frames * side, side)
         assert game.signature["backend"]["native_response_shape"] == [1, channels, frames, side, side]
@@ -92,3 +97,34 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
     assert infer_main(["--config", str(config), "--out", str(tmp_path/"velocity.pt"),
                        "--raw", str(out/"RAW.pt")], owner=staged_infer) == 0
     assert torch.equal(torch.load(tmp_path/"velocity.pt", weights_only=True), expected)
+
+
+def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
+    from contextlib import contextmanager
+
+    from ming.infer import main as infer_main
+    from ming.train import main as train_main
+
+    assert train_main(["--dry-run"]) == 0
+    assert '"preset": "unified_v17"' in capsys.readouterr().out
+    model, identity, rows = native_case(2, 2, 4)
+    kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
+    with open_training(model, rows, **kwargs) as (game, report):
+        assert game.signature["pg_version"] == "0.17.0"
+        assert game.recipe.effective_critic_formulation == "unified_v17"
+        expected = game.evaluate(0)
+        full = dict(game=deepcopy(game.state_dict()), initialization=report)
+        raw = tmp_path / "RAW.pt"
+        torch.save(game.export_state_dict(), raw)
+    with open_training(model, rows, resume=full, **kwargs) as (game, _):
+        assert game.completed_steps == 0 and torch.equal(game.evaluate(0), expected)
+
+    @contextmanager
+    def owner(_):
+        yield dict(model=model, row=rows[0], model_identity=identity, fixture=True)
+
+    config, output = tmp_path / "config.json", tmp_path / "response.pt"
+    config.write_text("{}")
+    assert infer_main(["--config", str(config), "--raw", str(raw),
+                       "--out", str(output)], owner=owner) == 0
+    assert torch.equal(torch.load(output, weights_only=True), expected)

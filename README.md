@@ -1,6 +1,6 @@
 # Ming-Image Design-Layer particle sliders
 
-Fresh fits use ParticleGAN 0.16.2 and the `anima-2b-v2` recipe. The native
+Fresh fits use ParticleGAN 0.17.0 and the `anima-2b-v2` recipe. The native
 Design-Layer transformer has Q/K/V/O projections in its noise refiner,
 context refiner and main blocks. Rank-16 branches share one 256×4 bank.
 The width-128 spectral-normalized critic receives each ordered candidate
@@ -13,6 +13,8 @@ responses and native RAW inference keep the original five axes. FULL and RAW
 record both geometries. For exact replay of a FULL saved before this layout was
 introduced, use [its original program](https://github.com/HyperGAN/ming-particle-sliders/tree/a0da073ae73bb50fafc88bb1de4733cb146f7017).
 Earlier five-axis RAW exports can still be opened directly with `open_inference`.
+To resume a paired FULL created with ParticleGAN 0.16.2, use the
+[original environment](https://github.com/HyperGAN/ming-particle-sliders/tree/624ba90a6be88969247a1dda94c00788e1314b26).
 
 For a staged native model and its teacher rows, use `ming.paired.open_training`.
 It accepts `ResponseRow` or `PreparedResponse` rows and verifies cached targets
