@@ -85,7 +85,7 @@ def test_comfy_node_refuses_unpublished_weights():
         raise AssertionError("unpublished Hub weights must not load")
     assert HUB_MODEL_ID in message
     from importlib.metadata import version
-    expected = "anima-2b-v2" if version("particlegan") == "0.16.2" else "gmix"
+    expected = "anima-2b-v2" if version("particlegan") in ("0.16.2", "0.17.0") else "gmix"
     assert expected in message
 
 

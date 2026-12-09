@@ -7,6 +7,9 @@ The shared stamp is metadata. Adapter execution is not implemented here.
 from __future__ import annotations
 
 import argparse
+from importlib.metadata import version
+
+from ming.constants import PAIRED_PG_RELEASES
 
 from ming.surfaces import (
     BASE_CFG,
@@ -32,8 +35,7 @@ def build_parser():
 
 
 def main(argv=None, *, owner=None) -> int:
-    from importlib.metadata import version
-    if version("particlegan") == "0.16.2":
+    if version("particlegan") in PAIRED_PG_RELEASES:
         from .paired_cli import inference
         return inference(argv, owner=owner)
     args = build_parser().parse_args(argv)

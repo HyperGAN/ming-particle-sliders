@@ -5,12 +5,15 @@ only names the node and refuses to load unpublished product weights.
 """
 
 import math
+from importlib.metadata import version
 
 if __package__:
+    from .ming.constants import PAIRED_PG_RELEASES
     from .ming.surfaces import (
         COMFY_CATEGORY, COMFY_NODE_CLASS, HUB_MODEL_ID, HUB_PUBLISHED, stamp,
     )
 else:
+    from ming.constants import PAIRED_PG_RELEASES
     from ming.surfaces import (
         COMFY_CATEGORY, COMFY_NODE_CLASS, HUB_MODEL_ID, HUB_PUBLISHED, stamp,
     )
@@ -32,8 +35,7 @@ class MingParticleSlider:
     CATEGORY = COMFY_CATEGORY
 
     def load(self, model, adapter_name, strength):
-        from importlib.metadata import version
-        if version("particlegan") == "0.16.2":
+        if version("particlegan") in PAIRED_PG_RELEASES:
             from particle_sliders.anima_v2 import PROFILE
             low, high = 0., 1.
             architecture_id, formulation_id = "cycle28", PROFILE

@@ -7,6 +7,9 @@ Hub repo. There is no native Ming update game in this scaffold.
 from __future__ import annotations
 
 import argparse
+from importlib.metadata import version
+
+from ming.constants import PAIRED_PG_RELEASES
 
 from ming.surfaces import BASE_MODEL_ID, HUB_MODEL_ID, HUB_PUBLISHED, stamp
 
@@ -24,8 +27,7 @@ def build_parser():
 
 
 def main(argv=None, *, owner=None) -> int:
-    from importlib.metadata import version
-    if version("particlegan") == "0.16.2":
+    if version("particlegan") in PAIRED_PG_RELEASES:
         from .paired_cli import main as native
         return native(argv, owner=owner)
     args = build_parser().parse_args(argv)
