@@ -17,6 +17,10 @@ The immutable dependency is recorded in `requirements.txt` and
 `core.lock.json`. Its legacy `winning_formulation()` returns the `gmix`
 architecture and provisional `particle-gmix-1600-v2` formulation. The
 product does not copy shared game math or override those metadata fields.
+Core 0.17.0 moved the shared `winning_formulation()` to `particle-joint2-r16-v1`,
+so `ming.surfaces` asks for `gmix_formulation()` explicitly (falling back to
+`winning_formulation()` on the locked core, where it is that gmix stamp). Fresh
+paired fits in `ming.paired` use joint2; see the README.
 Validating a stamp against its own dictionary checks the shared schema; it
 cannot validate absent native training behavior or an absent checkpoint.
 

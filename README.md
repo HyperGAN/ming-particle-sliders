@@ -1,10 +1,15 @@
 # Ming-Image Design-Layer particle sliders
 
-Fresh fits use ParticleGAN 0.17.0 and the `anima-2b-v2` recipe. The native
+Fresh fits use core 0.17.0, ParticleGAN 0.17.0 (`unified_v17`) and the
+`particle-joint2-r16-v1` recipe, the current leaderboard winner. The native
 Design-Layer transformer has Q/K/V/O projections in its noise refiner,
-context refiner and main blocks. Rank-16 branches share one 256×4 bank.
-The width-128 spectral-normalized critic receives each ordered candidate
-velocity and its matching target and neutral fields at sigma 0.15. Targets
+context refiner and main blocks. Each gets a rank-16 shared-net branch with its
+own router; all branches share one width-384 mixing net and one 256×4 bank.
+The joint2 critic reads each ordered [candidate, target, neutral] velocity
+triplet per position in one width-128 spectrally normalized encoder and scores
+`0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores
+exactly zero (sigma 0.15). Archived `anima-2b-v2` (cycle28) FULLs resume in
+their recorded formulation and their RAWs still load through `open_inference`. Targets
 retain their native channel and frame order, including when reference
 frames are supplied to the frozen model. At the ParticleGAN boundary, the product
 views each `[N,C,F,H,W]` velocity as `[N,C,F*H,W]`. Target frame `f` and row
@@ -104,7 +109,8 @@ immutable origin and locked source hashes. The wheel includes its lock records.
 The formulation note is [FORMULATION.md](FORMULATION.md). The pin record is
 [core.lock.json](core.lock.json).
 
-This package uses shared core 0.16.0 with ParticleGAN 0.16.0. The historical core 0.3.0 scaffold pin is preserved separately in
+The metadata scaffold and its lock record use shared core 0.16.0 (`317e0c1c`, gmix) with ParticleGAN 0.16.0;
+fresh paired fits use core 0.17.0 and joint2 (see above). The historical core 0.3.0 scaffold pin is preserved separately in
 the lock record. This updates metadata compatibility; it does not enable
 native Ming execution or retarget any training run or checkpoint.
 

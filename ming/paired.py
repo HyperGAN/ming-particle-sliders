@@ -1,4 +1,9 @@
-"""Train cycle28 on staged Ming Design-Layer native ordered-frame velocity."""
+"""Train the joint2 winner on staged Ming Design-Layer native ordered-frame velocity.
+
+Fresh fits use ``particle-joint2-r16-v1`` (shared-net branches, one shared
+mixing net, joint2 critic, Joint2Game). Archived ``anima-2b-v2`` (cycle28 +
+paired-form critic) FULLs and RAWs keep their original classes.
+"""
 
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
@@ -8,9 +13,11 @@ import inspect
 
 import torch
 
-from particle_sliders import anima_v2
+from particle_sliders import anima_v2, joint2
 from particle_sliders.anima_v2_attachment import Cycle28AttentionAdapter, ProjectionSlice
 from particle_sliders.anima_v2_game import AnimaV2Game
+from particle_sliders.joint2_attachment import SharedNetAttentionAdapter
+from particle_sliders.joint2_game import Joint2Game
 from particle_sliders.backends import FrozenResponseAdapter, PreparedResponse, bind_native_gradient_checkpointing
 from particle_sliders.restoration import native_cleanup
 
@@ -56,13 +63,27 @@ def check_model(model, identity, fixture):
         raise ValueError("Ming native model requires an explicit frame policy")
 
 
+# formulation -> (core profile, attention adapter, critic)
+_PROFILES = {
+    joint2.PROFILE: (joint2, SharedNetAttentionAdapter, joint2.JointComparatorCritic),
+    anima_v2.PROFILE: (anima_v2, Cycle28AttentionAdapter, anima_v2.PairedFormCritic),
+}
+
+
+def _profile(formulation):
+    if formulation not in _PROFILES:
+        raise ValueError(f"Unknown Ming paired formulation {formulation!r}")
+    return _PROFILES[formulation]
+
+
 class PairedMingResponse(FrozenResponseAdapter):
     family = "ming_design_layer_velocity"
     time_coordinates = MingResponseAdapter.time_coordinates
     # The signed native return and optional reference-frame cropping are product-owned.
     _velocity = MingResponseAdapter._velocity
 
-    def __init__(self, model, adapter, identity):
+    def __init__(self, model, adapter, identity, *, formulation=joint2.PROFILE):
+        self.source = _profile(formulation)[0]
         self.transformer = model
         self.multi_frame_output = model.transformer.multi_frame_output
         super().__init__(adapter, model_identity=identity)
@@ -82,14 +103,15 @@ class PairedMingResponse(FrozenResponseAdapter):
         return super().prepare(row)
 
     def metadata(self):
-        return dict(super().metadata(), formulation=anima_v2.geometry(),
+        return dict(super().metadata(), formulation=self.source.geometry(),
                     attention=list(self.network.names), frame_order="target-frames-before-reference",
                     conditioning="frozen ordered target and neutral velocity",
                     native_velocity_sha256=sha256(Path(inspect.getfile(MingResponseAdapter)).read_bytes()).hexdigest())
 
 
 @contextmanager
-def attachment(model, identity, *, fixture=False):
+def attachment(model, identity, *, fixture=False, formulation=joint2.PROFILE):
+    adapter_type = _profile(formulation)[1]
     check_model(model, identity, fixture)
     if getattr(model, "_ming_paired_active", False):
         raise ValueError("The staged Ming model already has a paired attachment")
@@ -97,9 +119,9 @@ def attachment(model, identity, *, fixture=False):
         stack.callback(native_cleanup(model))
         model._ming_paired_active = True
         stack.callback(delattr, model, "_ming_paired_active")
-        adapter = Cycle28AttentionAdapter(model, projections(model)).to(next(model.parameters()).device)
+        adapter = adapter_type(model, projections(model)).to(next(model.parameters()).device)
         stack.callback(adapter.close)
-        yield PairedMingResponse(model, adapter, identity)
+        yield PairedMingResponse(model, adapter, identity, formulation=formulation)
 
 
 class MingGameField:
@@ -128,18 +150,37 @@ class MingGameField:
                     game_field_layout="N,C,(F*H),W")
 
 
-class MingPairedGame(AnimaV2Game):
+class _NativeShapeEvaluation:
     def evaluate(self, index, *, seed=0):
         return super().evaluate(index, seed=seed).reshape(self.backend.native_shape)
+
+
+class MingPairedGame(_NativeShapeEvaluation, Joint2Game):
+    """The fresh joint2 game over the folded ordered-frame field."""
+
+
+class MingArchivedPairedGame(_NativeShapeEvaluation, AnimaV2Game):
+    """Resume archived anima-2b-v2 (cycle28) FULLs in their original game."""
+
+
+_GAMES = {joint2.PROFILE: MingPairedGame, anima_v2.PROFILE: MingArchivedPairedGame}
 
 
 @contextmanager
 def open_training(model, rows, *, model_identity, seed=7, steps=1600, batch=2, fixture=False, resume=None):
     """Train from matched native rows or exact prepared rows supplied by the model owner."""
     device = next(model.parameters()).device
+    # A FULL resumes in the formulation it was initialized with; fresh fits train joint2.
+    formulation = joint2.PROFILE
+    if resume is not None:
+        initialization = resume.get("initialization")
+        formulation = initialization.get("formulation") if isinstance(initialization, dict) else None
+        if formulation not in _PROFILES:
+            raise ValueError("Ming FULL has incompatible fresh-initialization lineage")
+    source, _, critic_type = _profile(formulation)
     with torch.random.fork_rng(devices=[device.index or 0] if device.type == "cuda" else []):
         torch.manual_seed(seed)
-        with attachment(model, model_identity, fixture=fixture) as backend:
+        with attachment(model, model_identity, fixture=fixture, formulation=formulation) as backend:
             prepared = []
             for item in rows:
                 cached = isinstance(item, PreparedResponse)
@@ -154,18 +195,18 @@ def open_training(model, rows, *, model_identity, seed=7, steps=1600, batch=2, f
             field = MingGameField(backend, prepared[0].target.shape)
             fields = [field.fold_row(row) for row in prepared]
             adapter = backend.network
-            critic = anima_v2.PairedFormCritic(prepared[0].target.shape[1]).to(device)
+            critic = critic_type(prepared[0].target.shape[1]).to(device)
             if resume is None:
-                report = anima_v2.initialize_fresh(adapter, critic, particles=adapter.particles, seed=seed,
-                                                   cohort_id=anima_v2.PROFILE, source_identity=model_identity)
+                report = source.initialize_fresh(adapter, critic, particles=adapter.particles, seed=seed,
+                                                 cohort_id=source.PROFILE, source_identity=model_identity)
             else:
                 report = resume["initialization"]
-                if (not isinstance(report, dict) or report.get("formulation") != anima_v2.PROFILE or
+                if (report.get("formulation") != source.PROFILE or
                         report.get("seed") != seed or report.get("source_identity") != model_identity):
                     raise ValueError("Ming FULL has incompatible fresh-initialization lineage")
-            conditions = torch.cat([anima_v2.pair_condition(row.target, row.neutral) for row in fields])
-            game = MingPairedGame(field, fields, critic, particles=adapter.particles, conditions=conditions,
-                                  total_steps=steps, seed=seed, batch_size=batch)
+            conditions = torch.cat([source.pair_condition(row.target, row.neutral) for row in fields])
+            game = _GAMES[formulation](field, fields, critic, particles=adapter.particles, conditions=conditions,
+                                       total_steps=steps, seed=seed, batch_size=batch)
             if resume is not None:
                 game.load_state_dict(resume["game"])
             yield game, report
@@ -175,10 +216,14 @@ def open_training(model, rows, *, model_identity, seed=7, steps=1600, batch=2, f
 def open_inference(model, raw, *, model_identity, fixture=False):
     """Open a native RAW model without constructing a critic, prior or optimizer."""
     from particle_sliders.engine import _validate_module
-    with attachment(model, model_identity, fixture=fixture) as backend:
-        config = raw["config"]
+    config = raw["config"]
+    # Fresh RAWs carry the joint2 geometry; archived cycle28 RAWs keep loading.
+    formulation = next((name for name, (source, _, _) in _PROFILES.items()
+                        if config.get("formulation") == source.geometry()), None)
+    if formulation is None:
+        raise ValueError("Ming RAW has a different architecture, projection list or model")
+    with attachment(model, model_identity, fixture=fixture, formulation=formulation) as backend:
         if (raw.get("schema") != "conditional-engine-adapter-v1" or
-                config.get("formulation") != anima_v2.geometry() or
                 config["backend"]["model_identity"] != model_identity or
                 config["backend"]["attention"] != list(backend.network.names)):
             raise ValueError("Ming RAW has a different architecture, projection list or model")

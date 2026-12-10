@@ -36,9 +36,9 @@ class MingParticleSlider:
 
     def load(self, model, adapter_name, strength):
         if version("particlegan") in PAIRED_PG_RELEASES:
-            from particle_sliders.anima_v2 import PROFILE
+            from particle_sliders.joint2 import GENERATOR, PROFILE
             low, high = 0., 1.
-            architecture_id, formulation_id = "cycle28", PROFILE
+            architecture_id, formulation_id = GENERATOR, PROFILE
         else:
             loaded = stamp()
             low, high = loaded.spec["recommended_range"]
