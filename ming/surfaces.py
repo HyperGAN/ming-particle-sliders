@@ -10,10 +10,19 @@ from .constants import BASE_MODEL_ID
 
 
 def winning_formulation():
+    """The scaffold's gmix stamp, as admitted by core.lock.json (core 317e0c1c).
+
+    Core 0.17.0 moved the shared ``winning_formulation()`` to joint2; the
+    gmix scaffold names its stamp explicitly. On core 317e0c1c, which predates
+    ``gmix_formulation()``, the shared winner is that same gmix stamp.
+    """
     try:
-        from particle_sliders import winning_formulation as shared
-    except ImportError as exc:
-        raise CohortError('Ming shared core is unavailable; install the stable product in its own environment') from exc
+        from particle_sliders.formulation import gmix_formulation as shared
+    except ImportError:
+        try:
+            from particle_sliders import winning_formulation as shared
+        except ImportError as exc:
+            raise CohortError('Ming shared core is unavailable; install the stable product in its own environment') from exc
     return shared()
 
 # Placeholder product Hub id. The repository is not published yet.

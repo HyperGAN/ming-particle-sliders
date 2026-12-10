@@ -39,6 +39,8 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
         assert game.signature["pg_version"] == "0.17.0"
+        assert game.signature["formulation"]["formulation"] == report["formulation"] == "particle-joint2-r16-v1"
+        assert game.signature["formulation"]["critic"] == "joint2" and hasattr(game.network, "net")
         assert game.network.particles.shape == (256, 4) and len(game.network.names) == 12
         assert game.response_shape == (1, channels, frames * side, side)
         assert game.signature["backend"]["native_response_shape"] == [1, channels, frames, side, side]
@@ -106,7 +108,8 @@ def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
     from ming.train import main as train_main
 
     assert train_main(["--dry-run"]) == 0
-    assert '"preset": "unified_v17"' in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert '"preset": "unified_v17"' in printed and '"formulation": "particle-joint2-r16-v1"' in printed
     model, identity, rows = native_case(2, 2, 4)
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
@@ -128,3 +131,32 @@ def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
     assert infer_main(["--config", str(config), "--raw", str(raw),
                        "--out", str(output)], owner=owner) == 0
     assert torch.equal(torch.load(output, weights_only=True), expected)
+
+
+def test_archived_cycle28_full_resumes_and_raw_loads():
+    """anima-2b-v2 (cycle28) FULLs and RAWs written before the joint2 port keep working."""
+    from particle_sliders import anima_v2
+    from ming.paired import MingArchivedPairedGame, MingGameField, attachment
+
+    model, identity, rows = native_case(2, 2, 4)
+    with attachment(model, identity, fixture=True, formulation=anima_v2.PROFILE) as backend:
+        prepared = [backend.prepare(row) for row in rows]
+        field = MingGameField(backend, prepared[0].target.shape)
+        fields = [field.fold_row(row) for row in prepared]
+        critic = anima_v2.PairedFormCritic(prepared[0].target.shape[1])
+        report = anima_v2.initialize_fresh(backend.network, critic, particles=backend.network.particles, seed=11,
+                                           cohort_id=anima_v2.PROFILE, source_identity=identity)
+        conditions = torch.cat([anima_v2.pair_condition(row.target, row.neutral) for row in fields])
+        game = MingArchivedPairedGame(field, fields, critic, particles=backend.network.particles,
+                                      conditions=conditions, total_steps=2, seed=11, batch_size=2)
+        game.step()
+        full = dict(game=deepcopy(game.state_dict()), initialization=report)
+        game.step()
+        expected, raw = game.evaluate(0), game.export_state_dict()
+    kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
+    with open_training(model, rows, resume=full, **kwargs) as (game, _):
+        assert isinstance(game, MingArchivedPairedGame)
+        game.step()
+        assert torch.equal(game.evaluate(0), expected)
+    with open_inference(model, raw, fixture=True, model_identity=identity) as backend:
+        assert torch.equal(backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep), expected)

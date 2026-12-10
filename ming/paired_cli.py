@@ -23,7 +23,7 @@ def main(argv=None, *, owner=None):
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--stop-after", type=int)
     args = parser.parse_args(argv)
-    from particle_sliders.anima_v2 import geometry
+    from particle_sliders.joint2 import geometry
     if args.dry_run:
         print(json.dumps(geometry(), sort_keys=True))
         return 0
@@ -66,7 +66,7 @@ def inference(argv=None, *, owner=None):
     parser.add_argument("--strength", type=float, default=1.)
     args = parser.parse_args(argv)
     if args.dry_run:
-        from particle_sliders.anima_v2 import geometry
+        from particle_sliders.joint2 import geometry
         print(json.dumps(geometry(), sort_keys=True))
         return 0
     if args.config is None or args.raw is None or args.out is None:
