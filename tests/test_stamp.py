@@ -9,9 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from particle_sliders import winning_formulation
+from importlib.metadata import version
+
+from particle_sliders import gmix_formulation, joint2
 
 from comfy_ming import MingParticleSlider
+from ming.constants import PAIRED_PG_RELEASES
 from ming.surfaces import (
     BASE_MODEL_ID,
     HUB_MODEL_ID,
@@ -20,6 +23,9 @@ from ming.surfaces import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+# ParticleGAN 0.16.2/0.17.0 route train/infer/Comfy to the paired joint2 game;
+# the gmix metadata scaffold answers on other releases.
+PAIRED = version("particlegan") in PAIRED_PG_RELEASES
 CORE_LOCK = json.loads((ROOT / "core.lock.json").read_text())
 PIN = (
     "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git"
@@ -36,14 +42,18 @@ def test_requirements_pin_the_shared_core():
 
 
 def test_import_stamp_from_the_installed_package():
-    loaded = winning_formulation()
-    assert loaded is stamp()
+    # Core 0.17.0's winning_formulation() is joint2; the scaffold stamp is the
+    # core's gmix_formulation(), which builds a fresh stamp on every call.
+    loaded = gmix_formulation()
+    stamped = stamp()
+    assert type(stamped) is type(loaded) and stamped.as_dict() == loaded.as_dict()
     assert loaded.architecture_id == "gmix"
     assert loaded.formulation_id == "particle-gmix-1600-v2-raw"
-    assert loaded.formulation_provisional is True
+    # Core 0.17.0 marks only its current (joint2) overlay provisional.
+    assert loaded.formulation_provisional is False
     assert loaded.spec["critic"] == "gmix"
     loaded.require(loaded.as_dict())
-    origin = Path(winning_formulation.__code__.co_filename).resolve()
+    origin = Path(gmix_formulation.__code__.co_filename).resolve()
     installed = distribution("particle-sliders-core")
     assert origin == Path(installed.locate_file("particle_sliders/formulation.py")).resolve()
     assert "site-packages" in origin.parts
@@ -98,6 +108,10 @@ def test_train_and_infer_dry_run_import_the_stamp():
             capture_output=True,
             text=True,
         )
+        if PAIRED:
+            assert completed.stdout == json.dumps(joint2.geometry(), sort_keys=True) + "\n"
+            assert '"formulation": "particle-joint2-r16-v1"' in completed.stdout
+            continue
         assert "architecture_id=gmix" in completed.stdout
         assert "formulation_id=particle-gmix-1600-v2" in completed.stdout
         assert f"hub={HUB_MODEL_ID}" in completed.stdout
@@ -112,18 +126,33 @@ def test_module_entrypoints_check_metadata_and_refuse_live_execution(module):
         cwd=ROOT, capture_output=True, text=True,
     )
     assert checked.returncode == 0, checked.stderr
-    assert "execution=scaffold-only" in checked.stdout
+    if PAIRED:
+        assert checked.stdout == json.dumps(joint2.geometry(), sort_keys=True) + "\n"
+    else:
+        assert "execution=scaffold-only" in checked.stdout
     refused = subprocess.run(
         [sys.executable, "-m", module], cwd=ROOT, capture_output=True, text=True,
     )
     assert refused.returncode != 0
-    assert "is not wired" in refused.stderr
+    if PAIRED:
+        assert "--config" in refused.stderr and "are required" in refused.stderr
+    else:
+        assert "is not wired" in refused.stderr
 
 
 def test_all_surfaces_validate_the_shared_stamp(monkeypatch, capsys):
     from ming import infer, surfaces, train
 
-    loaded = winning_formulation()
+    if PAIRED:
+        # Paired releases answer every surface from the core joint2 profile.
+        train.main(["--dry-run"])
+        infer.main(["--dry-run"])
+        assert capsys.readouterr().out == (json.dumps(joint2.geometry(), sort_keys=True) + "\n") * 2
+        with pytest.raises(RuntimeError, match="not published") as refused:
+            MingParticleSlider().load(object(), "missing", 1.0)
+        assert f"architecture_id={joint2.GENERATOR} formulation_id={joint2.PROFILE}" in str(refused.value)
+        return
+    loaded = gmix_formulation()
     validated = []
 
     class ObservedStamp:
