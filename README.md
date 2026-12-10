@@ -9,7 +9,8 @@ The joint2 critic reads each ordered [candidate, target, neutral] velocity
 triplet per position in one width-128 spectrally normalized encoder and scores
 `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores
 exactly zero (sigma 0.15). Archived `anima-2b-v2` (cycle28) FULLs resume in
-their recorded formulation and their RAWs still load through `open_inference`. Targets
+their recorded formulation with the product revision that wrote them, and their
+RAWs still load through `open_inference`. Targets
 retain their native channel and frame order, including when reference
 frames are supplied to the frozen model. At the ParticleGAN boundary, the product
 views each `[N,C,F,H,W]` velocity as `[N,C,F*H,W]`. Target frame `f` and row
