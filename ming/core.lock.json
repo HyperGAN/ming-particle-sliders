@@ -1,6 +1,6 @@
 {
   "architecture": "gmix",
-  "commit": "d19d573645001a4bdffebe933d79911319965d21",
+  "commit": "461117f6e1a7ff63d7c0626e742fda5c24e855df",
   "core_git_tree": "9c8c974bd9ac203dee6836a3af5fc729e3867b2e",
   "core_pyproject_sha256": "806475b5e9be83d7be791cc6b639c4ec638e06b9cfd216aaf1d7a11554593ae1",
   "entrypoint": "particle_sliders.winning_formulation",

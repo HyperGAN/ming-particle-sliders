@@ -1,4 +1,4 @@
 # Current canonical shared core, with official ParticleGAN 0.17.0.
-particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core
+particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@461117f6e1a7ff63d7c0626e742fda5c24e855df#subdirectory=packages/particle-sliders-core
 packaging>=23,<27
-particlegan==0.17.0
+particlegan==0.18.0
