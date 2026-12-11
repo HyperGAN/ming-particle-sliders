@@ -69,7 +69,7 @@ Product repository for particle sliders on
 The layout follows [anima-particle-sliders](https://github.com/HyperGAN/anima-particle-sliders)
 and [krea2-particle-sliders](https://github.com/HyperGAN/krea2-particle-sliders):
 this repo owns the Hub id, the ComfyUI node, and the train/infer entrypoints.
-[particle-sliders-core](https://github.com/HyperGAN/particle-sliders/tree/0f72a7fdb1364dacead7807a03224cee807d760d/packages/particle-sliders-core)
+[particle-sliders-core](https://github.com/HyperGAN/particle-sliders/tree/d19d573645001a4bdffebe933d79911319965d21/packages/particle-sliders-core)
 owns gmix (`gmix_formulation()`) and `winning_formulation()`.
 
 The installed CLI and ComfyUI surfaces remain a product scaffold. An
@@ -110,7 +110,7 @@ immutable origin and locked source hashes. The wheel includes its lock records.
 The formulation note is [FORMULATION.md](FORMULATION.md). The pin record is
 [core.lock.json](core.lock.json).
 
-The metadata scaffold and its lock record use shared core 0.17.0 (`0f72a7fd`, `gmix_formulation()`) with ParticleGAN 0.17.0;
+The metadata scaffold and its lock record use shared core 0.17.0 (`d19d5736`, `gmix_formulation()`) with ParticleGAN 0.17.0;
 fresh paired fits use the same core with joint2 (see above). The historical core 0.3.0 scaffold pin is preserved separately in
 the lock record. This updates metadata compatibility; it does not enable
 native Ming execution or retarget any training run or checkpoint.
