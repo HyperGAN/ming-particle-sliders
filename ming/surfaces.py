@@ -10,10 +10,10 @@ from .constants import BASE_MODEL_ID
 
 
 def winning_formulation():
-    """The scaffold's gmix stamp, as admitted by core.lock.json (core 317e0c1c).
+    """The scaffold's gmix stamp, as admitted by core.lock.json (core 0f72a7fd).
 
     Core 0.17.0 moved the shared ``winning_formulation()`` to joint2; the
-    gmix scaffold names its stamp explicitly. On core 317e0c1c, which predates
+    gmix scaffold names its stamp explicitly. On older cores, which predate
     ``gmix_formulation()``, the shared winner is that same gmix stamp.
     """
     try:
