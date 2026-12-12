@@ -40,7 +40,7 @@ def product_identity():
         identity = _json(files(__package__).joinpath('identity.json').read_text(), 'product identity')
         expected = {
             'ming_native': ('ming-particle-sliders-native', '0.2.0.dev3', 'native-current-engine', 'ming-particle-sliders',
-                            '8f93355e768db69869fed34169f3f43f31eee7ef6cd4a9d672329b90fe9ead29'),
+                            'f52af8871ae00d9de9a5df51fc89f7180c3241ab91e72bed9bc0f29069bed10b'),
         }
         namespace = __package__.rsplit('.', 1)[-1]
         if namespace not in expected or tuple(identity.get(k) for k in ('distribution', 'version', 'profile', 'incompatible_distribution', 'lock_sha256')) != expected[namespace]:

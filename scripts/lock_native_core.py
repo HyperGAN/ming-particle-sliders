@@ -12,7 +12,7 @@ import tomllib
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMIT = 'e61aea24da8bbc427b04c779f0d628afd45303ed'
+COMMIT = '9700a8efb031fb0f52380578ab9a4ec8e9c1393a'
 PREFIX = 'packages/particle-sliders-core/'
 
 
