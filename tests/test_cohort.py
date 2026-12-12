@@ -11,7 +11,7 @@ from ming import cohort
 
 def test_packaged_public_lock_is_exact_root_lock():
     assert files('ming').joinpath('core.lock.json').read_bytes() == (Path(__file__).resolve().parents[1] / 'core.lock.json').read_bytes()
-    assert cohort.require_cohort()['commit'] == 'd19d573645001a4bdffebe933d79911319965d21'
+    assert cohort.require_cohort()['commit'] == 'e61aea24da8bbc427b04c779f0d628afd45303ed'
 
 
 @pytest.mark.parametrize('damage', ['version', 'origin', 'source'])

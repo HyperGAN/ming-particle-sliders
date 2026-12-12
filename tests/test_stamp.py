@@ -23,7 +23,7 @@ from ming.surfaces import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-# ParticleGAN 0.16.2/0.17.0 route train/infer/Comfy to the paired joint2 game;
+# ParticleGAN 0.16.2/0.18.0 route train/infer/Comfy to the paired joint2 game;
 # the gmix metadata scaffold answers on other releases.
 PAIRED = version("particlegan") in PAIRED_PG_RELEASES
 CORE_LOCK = json.loads((ROOT / "core.lock.json").read_text())
@@ -42,14 +42,14 @@ def test_requirements_pin_the_shared_core():
 
 
 def test_import_stamp_from_the_installed_package():
-    # Core 0.17.0's winning_formulation() is joint2; the scaffold stamp is the
+    # Core 0.18.0's winning_formulation() is joint2; the scaffold stamp is the
     # core's gmix_formulation(), which builds a fresh stamp on every call.
     loaded = gmix_formulation()
     stamped = stamp()
     assert type(stamped) is type(loaded) and stamped.as_dict() == loaded.as_dict()
     assert loaded.architecture_id == "gmix"
     assert loaded.formulation_id == "particle-gmix-1600-v2-raw"
-    # Core 0.17.0 marks only its current (joint2) overlay provisional.
+    # Core 0.18.0 marks only its current (joint2) overlay provisional.
     assert loaded.formulation_provisional is False
     assert loaded.spec["critic"] == "gmix"
     loaded.require(loaded.as_dict())
@@ -95,7 +95,7 @@ def test_comfy_node_refuses_unpublished_weights():
         raise AssertionError("unpublished Hub weights must not load")
     assert HUB_MODEL_ID in message
     from importlib.metadata import version
-    expected = "particle-joint2-r16-v1" if version("particlegan") in ("0.16.2", "0.17.0") else "gmix"
+    expected = "particle-joint2-r16-v1" if version("particlegan") in ("0.16.2", "0.17.0", "0.18.0") else "gmix"
     assert expected in message
 
 

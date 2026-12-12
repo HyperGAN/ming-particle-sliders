@@ -70,7 +70,7 @@ def test_real_hypergan_hndl_shared_game_step_restore_and_synthetic_header_corrup
     critic_before = deepcopy(current.critic.state_dict())
     identity = current.critic.critic._identity
     assert identity['profile'] == 'hypergan-hndl-v2'
-    assert identity['hypergan_commit'] == '5f368a3770cf5bdae0448995c9f76e29af8049f7'
+    assert identity['hypergan_commit'] == '47bddd1bc639cdd84f25c035a70e336f0608bfa3'
     assert identity['hndl_version'] == '0.10.0'
     def forbidden(*a, **kw):
         raise AssertionError('no MSE training fallback')
@@ -174,7 +174,7 @@ def test_candidate_wheel_metadata_matches_its_runtime():
         'ec1161f5d74481be3540cb0dfa63d0e8f8b54e90#subdirectory=packages/particle-sliders-core')
     assert str(requirements['particlegan'].specifier) == '==0.11.1'
     assert str(requirements['hndl'].specifier) == '==0.10.0'
-    assert requirements['hypergan'].url.endswith('5f368a3770cf5bdae0448995c9f76e29af8049f7')
+    assert requirements['hypergan'].url.endswith('47bddd1bc639cdd84f25c035a70e336f0608bfa3')
 
 
 @pytest.mark.parametrize('damage', ['one-row', 'target-grad', 'neutral-nan', 'target-shape'])
@@ -205,7 +205,7 @@ def test_candidate_missing_dependency_is_actionable(monkeypatch):
 
 @pytest.mark.parametrize('url', [
     'hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@develop',
-    'hypergan @ git+https://example.invalid/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7',
+    'hypergan @ git+https://example.invalid/HyperGAN.git@47bddd1bc639cdd84f25c035a70e336f0608bfa3',
     'numpy @ git+https://example.invalid/numpy.git@main',
 ])
 def test_candidate_git_requirements_cannot_be_floating_or_unqualified(url):

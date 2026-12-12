@@ -38,7 +38,7 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
     model, identity, rows = native_case(channels, frames, side)
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
-        assert game.signature["pg_version"] == "0.17.0"
+        assert game.signature["pg_version"] == "0.18.0"
         assert game.signature["formulation"]["formulation"] == report["formulation"] == "particle-joint2-r16-v1"
         assert game.signature["formulation"]["critic"] == "joint2" and hasattr(game.network, "net")
         assert game.network.particles.shape == (256, 4) and len(game.network.names) == 12
@@ -109,12 +109,12 @@ def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
 
     assert train_main(["--dry-run"]) == 0
     printed = capsys.readouterr().out
-    assert '"preset": "unified_v17"' in printed and '"formulation": "particle-joint2-r16-v1"' in printed
+    assert '"preset": "unified_v20"' in printed and '"formulation": "particle-joint2-r16-v1"' in printed
     model, identity, rows = native_case(2, 2, 4)
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
-        assert game.signature["pg_version"] == "0.17.0"
-        assert game.recipe.effective_critic_formulation == "unified_v17"
+        assert game.signature["pg_version"] == "0.18.0"
+        assert game.recipe.effective_critic_formulation == "unified_v20"
         expected = game.evaluate(0)
         full = dict(game=deepcopy(game.state_dict()), initialization=report)
         raw = tmp_path / "RAW.pt"
