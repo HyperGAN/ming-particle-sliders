@@ -1,4 +1,4 @@
-> Current runtime: core 0.15.2 and ParticleGAN 0.11.1.
+> Fresh paired fits use core 0.18.0 and ParticleGAN 0.18.0 with `unified_v20`.
 
 # Formulation metadata
 
@@ -10,11 +10,11 @@ check, independent of the opt-in candidate GAN binding:
 ```python
 from ming.surfaces import stamp
 
-metadata = stamp()  # winning_formulation(), then require(metadata.as_dict())
+metadata = stamp()  # Verify the scaffold’s gmix metadata against the shared schema.
 ```
 
 The immutable dependency is recorded in `requirements.txt` and
-`core.lock.json`. Its legacy `winning_formulation()` returns the `gmix`
+`core.lock.json`. The legacy scaffold uses the `gmix`
 architecture and provisional `particle-gmix-1600-v2` formulation. The
 product does not copy shared game math or override those metadata fields.
 Core 0.17.0 moved the shared `winning_formulation()` to `particle-joint2-r16-v1`,

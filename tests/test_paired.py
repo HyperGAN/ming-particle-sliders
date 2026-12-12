@@ -3,6 +3,7 @@ from copy import deepcopy
 
 import pytest
 import torch
+from particle_sliders import joint2
 from particle_sliders.backends import ResponseRow
 from particle_sliders.engine import _hash
 
@@ -64,6 +65,16 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
     with open_inference(model, raw, fixture=True, model_identity=identity) as backend:
         actual = backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep)
         assert torch.equal(actual, expected)
+    archived = deepcopy(raw)
+    config = archived["config"]
+    config["pg_version"] = "0.17.0"
+    config["backend"]["formulation"] = config["formulation"] = joint2.geometry(pg_version="0.17.0")
+    with open_inference(model, archived, fixture=True, model_identity=identity) as backend:
+        assert torch.equal(backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep), expected)
+    config["pg_version"] = "0.18.0"
+    with pytest.raises(ValueError, match="architecture"):
+        with open_inference(model, archived, fixture=True, model_identity=identity):
+            pass
     malformed = deepcopy(raw)
     malformed["config"]["backend"]["native_response_shape"][2] += 1
     with pytest.raises(ValueError, match="geometry disagree"):
