@@ -12,7 +12,7 @@ import tomllib
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMIT = 'ec1161f5d74481be3540cb0dfa63d0e8f8b54e90'
+COMMIT = 'e61aea24da8bbc427b04c779f0d628afd45303ed'
 PREFIX = 'packages/particle-sliders-core/'
 
 
@@ -40,8 +40,15 @@ def main(argv=None):
     metadata = tomllib.loads(pyproject.decode())['project']
     path = ROOT / 'profiles/native-candidate.lock.json'
     lock = json.loads(path.read_text())
-    if 'particlegan==' + lock['particlegan_version'] not in metadata['dependencies']:
-        raise SystemExit('core PG dependency differs; do not infer a new cohort')
+    # The current core gets its backend via HyperGAN. Bind that exact
+    # dependency edge, then verify the release embedded in the wheel.
+    host = 'hypergan[components] @ git+https://github.com/HyperGAN/HyperGAN.git@' + lock['hypergan_commit']
+    with ZipFile(args.core_wheel) as archive:
+        release = json.loads(archive.read('particle_sliders/engine_release.json'))
+    if (host not in metadata['dependencies']
+            or release['version'] != lock['particlegan_version']
+            or release['wheel_sha256'] != lock['particlegan_wheel_sha256']):
+        raise SystemExit('core backend differs from the selected native cohort')
     lock.update(commit=COMMIT, version=metadata['version'],
                 shared_wheel_sha256=hashlib.sha256(args.core_wheel.read_bytes()).hexdigest(),
                 source_sha256=dict(sorted(packaged.items())),

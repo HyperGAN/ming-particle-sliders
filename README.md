@@ -101,8 +101,7 @@ python -m pip install .
 ```
 
 This installs the stable product and the exact core dependency recorded in
-[`requirements.txt`](requirements.txt). The core installs `particlegan`
-0.11.1. Train, infer, and
+[`requirements.txt`](requirements.txt). The product pins `particlegan==0.18.0`. Train, infer, and
 Comfy call `particle_sliders.winning_formulation` and then `stamp.require()`
 to check metadata. They do not construct or execute a GAN, routed adapter,
 critic, or regularizer. Every check also verifies the installed core version,
@@ -176,8 +175,8 @@ weights.
 
 Install the default CLI and ComfyUI scaffold from the project root. Build the
 isolated native candidate with `scripts/build_native_candidate.py` and install
-the resulting wheel in a separate environment. Both packages pin core 0.15.2
-and ParticleGAN 0.11.1. The [prior installation record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg094-current.md)
+the resulting wheel in a separate environment. Both packages pin core 0.18.0
+and ParticleGAN 0.18.0. The [prior installation record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg094-current.md)
 retains the earlier source and checkpoint boundaries.
 
 ## Scoped cached initialization

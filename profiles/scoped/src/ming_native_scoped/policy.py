@@ -8,7 +8,7 @@ from particlegan import init as pg_init
 from . import PROFILE
 from .util import canonical,source_record
 
-INIT_SHA='3534ff23efa413cdf8b4125b91e0d30671d873b3e2958547d4e744b750454b9b'
+INIT_SHA='251dd041951c579a82bcaa5f8c83ba1e465e89abb99a939a153f753c314dddfc'
 SCHEMA='Ming-ordered-native-explicit-a1-downQR-zeroUP-criticKEEP-initialization-v1'
 MARKER='_ming_native_explicit_scoped_receipt'
 
@@ -72,7 +72,7 @@ def initialize(slider,critic,construction,options,sources):
     if (type(construction)is not Construction or construction.mode!='fresh'or not construction.cohort
             or construction.options_sha256!=hashlib.sha256(canonical(options).encode()).hexdigest()):
         raise ValueError('explicit new fresh intent before optimizers required')
-    if metadata.version('particlegan')!='0.11.1'or source_record(pg_init.__file__)['sha256']!=INIT_SHA:
+    if metadata.version('particlegan')!='0.18.0'or source_record(pg_init.__file__)['sha256']!=INIT_SHA:
         raise ValueError('exact public ParticleGAN initializer Source required')
     rows=declarations(slider,critic);before=[tensor_sha(x['parameter'])for x in rows]
     ids=[id(x['parameter'])for x in rows];holder=DeclaredOwned(rows)
