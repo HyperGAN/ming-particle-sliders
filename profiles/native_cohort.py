@@ -40,7 +40,7 @@ def product_identity():
         identity = _json(files(__package__).joinpath('identity.json').read_text(), 'product identity')
         expected = {
             'ming_native': ('ming-particle-sliders-native', '0.2.0.dev3', 'native-current-engine', 'ming-particle-sliders',
-                            '332422e52e951b8b9d395e340bcbb1989252471b159ee95a3658181f6f91a682'),
+                            '8f93355e768db69869fed34169f3f43f31eee7ef6cd4a9d672329b90fe9ead29'),
         }
         namespace = __package__.rsplit('.', 1)[-1]
         if namespace not in expected or tuple(identity.get(k) for k in ('distribution', 'version', 'profile', 'incompatible_distribution', 'lock_sha256')) != expected[namespace]:
@@ -96,6 +96,8 @@ def _validate_requirement(requirement, lock):
     if requirement.url:
         known = {
             'particle-sliders-core': (lock['repository'], lock['commit'], lock['subdirectory']),
+            'particle-slider-merging': (lock['repository'], '70d98a31177c440e23497ae988e235cc502def20',
+                                        'packages/particle-slider-merging'),
         }
         if 'hypergan_commit' in lock:
             known['hypergan'] = ('https://github.com/HyperGAN/HyperGAN', lock['hypergan_commit'], None)
