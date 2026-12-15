@@ -6,7 +6,7 @@ The installed-helper CPU suite covers initialization, a tiny update, whole-state
 
 ## Original laws and saved results
 
-Fresh mode uses the original attached LoRA Modules and Parameter objects. Its down matrices receive the public PG0.18.0 deterministic QR initializer at the actual original Kaiming `a=1` scale (variance `1/fan_in`); UP stays exactly zero. The original ordered HNDL critic is constructor KEEP. This native adapter-only route has no particle bank or router. A receipt participates in the immutable game signature before optimizer creation. The original full ordered velocity fields, constant-one conditions, response scale1, public recipe/noise, optimizer formula and requested native geometry remain.
+Fresh mode uses the original attached LoRA Modules and Parameter objects. Its down matrices receive the public PG0.18.1 deterministic QR initializer at the actual original Kaiming `a=1` scale (variance `1/fan_in`); UP stays exactly zero. The original ordered HNDL critic is constructor KEEP. This native adapter-only route has no particle bank or router. A receipt participates in the immutable game signature before optimizer creation. The original full ordered velocity fields, constant-one conditions, response scale1, public recipe/noise, optimizer formula and requested native geometry remain.
 
 No model-weight EMA is permitted in training, saved states, exports or inference. Keep every completed search, RAW/FULL checkpoint, teacher response and first observation intact. Historical G0.012 and G0.036 remain tied at RAW32 with equal-case intended-effect gain0.04166666666666666 over four cases. G0.001 remains technical missing at28/32, not zero. This fresh-only opt-in does not retag or resume any old cohort and does not change rates, ties, defaults, eligibility or released weights. Use the original Source/profile for original saved packets; no migration is implied.
 
@@ -14,7 +14,7 @@ No model-weight EMA is permitted in training, saved states, exports or inference
 
 Run `scripts/build_native_candidate.py` from this checkout to build the isolated native wheel. It packages the current source files and `profiles/native-candidate.lock.json`, then records the lock digest in `ming_native/identity.json`. The scoped helper verifies the installed files, including the generated identity, against `profiles/scoped/src/ming_native_scoped/baseline.py`.
 
-Use a dedicated environment with `particle-sliders-core==0.18.0` at `9700a8efb031fb0f52380578ab9a4ec8e9c1393a` (or its exact admitted archive), `particlegan==0.18.0`, `hndl==0.10.0` and HyperGAN at `ea6e227fbe63b26b0129390d2589ea6ab1316ee7`. The native guard checks the core origin, recursive source and data files, ParticleGAN, HNDL, HyperGAN and model classes. The helper verifies its installed Python files against the wheel's `RECORD`.
+Use a dedicated environment with `particle-sliders-core==0.18.1` at `9e3a89867cf98109c0cc8e8ef7800449697bfdd9` (or its exact admitted archive), `particlegan==0.18.1`, `hndl==0.10.0` and HyperGAN at `872f00cf5535280c3eb54c18cd1ba1f2b01f1922`. The native guard checks the core origin, recursive source and data files, ParticleGAN, HNDL, HyperGAN and model classes. The helper verifies its installed Python files against the wheel's `RECORD`.
 
 With those exact prerequisites already present, the existing native builder and the separate helper can be installed into that owned environment:
 
@@ -44,7 +44,7 @@ from ming_native_scoped import open_training, open_inference, save_prepared_cach
 from ming_native_scoped.api import configuration
 
 config = configuration({
-    "pg_version": "0.18.0", "rank": rank, "alpha": alpha, "seed": seed,
+    "pg_version": "0.18.1", "rank": rank, "alpha": alpha, "seed": seed,
     "response_shape": full_response_shape, "batch_size": batch_size,
     "steps": horizon, "lr": chosen_lr, "d_lr_mult": chosen_d_mult,
     "critic_width": critic_width,

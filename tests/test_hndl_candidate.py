@@ -9,7 +9,7 @@ from tests.test_native import fixture, row, equal, NATIVE, COHORT, PROFILE
 MingHNDLCritic, build_hndl_game = NATIVE.MingHNDLCritic, NATIVE.build_hndl_game
 
 pytestmark = pytest.mark.skipif(COHORT.product_identity()['namespace'] != 'ming_native',
-                                reason='separate exact core0.18/PG0.18.0/HyperGAN/HNDL environment required')
+                                reason='separate exact core0.18/PG0.18.1/HyperGAN/HNDL environment required')
 
 
 def test_training_rejects_teacher_bank_with_only_neutral_responses():
@@ -70,7 +70,7 @@ def test_real_hypergan_hndl_shared_game_step_restore_and_synthetic_header_corrup
     critic_before = deepcopy(current.critic.state_dict())
     identity = current.critic.critic._identity
     assert identity['profile'] == 'hypergan-hndl-v2'
-    assert identity['hypergan_commit'] == 'ea6e227fbe63b26b0129390d2589ea6ab1316ee7'
+    assert identity['hypergan_commit'] == '872f00cf5535280c3eb54c18cd1ba1f2b01f1922'
     assert identity['hndl_version'] == '0.10.0'
     def forbidden(*a, **kw):
         raise AssertionError('no MSE training fallback')
@@ -171,10 +171,10 @@ def test_candidate_wheel_metadata_matches_its_runtime():
     requirements = {r.name: r for r in map(Requirement, product.requires) if r.marker is None}
     assert requirements['particle-sliders-core'].url == (
         'git+https://github.com/HyperGAN/particle-sliders.git@'
-        '9700a8efb031fb0f52380578ab9a4ec8e9c1393a#subdirectory=packages/particle-sliders-core')
-    assert str(requirements['particlegan'].specifier) == '==0.18.0'
+        '9e3a89867cf98109c0cc8e8ef7800449697bfdd9#subdirectory=packages/particle-sliders-core')
+    assert str(requirements['particlegan'].specifier) == '==0.18.1'
     assert str(requirements['hndl'].specifier) == '==0.10.0'
-    assert requirements['hypergan'].url.endswith('ea6e227fbe63b26b0129390d2589ea6ab1316ee7')
+    assert requirements['hypergan'].url.endswith('872f00cf5535280c3eb54c18cd1ba1f2b01f1922')
 
 
 @pytest.mark.parametrize('damage', ['one-row', 'target-grad', 'neutral-nan', 'target-shape'])
@@ -205,7 +205,7 @@ def test_candidate_missing_dependency_is_actionable(monkeypatch):
 
 @pytest.mark.parametrize('url', [
     'hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@develop',
-    'hypergan @ git+https://example.invalid/HyperGAN.git@ea6e227fbe63b26b0129390d2589ea6ab1316ee7',
+    'hypergan @ git+https://example.invalid/HyperGAN.git@872f00cf5535280c3eb54c18cd1ba1f2b01f1922',
     'numpy @ git+https://example.invalid/numpy.git@main',
 ])
 def test_candidate_git_requirements_cannot_be_floating_or_unqualified(url):

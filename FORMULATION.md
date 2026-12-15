@@ -1,4 +1,4 @@
-> Fresh paired fits use core 0.18.0 and ParticleGAN 0.18.0 with `unified_v20`.
+> Fresh paired fits use core 0.18.1 and ParticleGAN 0.18.1 with `unified_v20`.
 
 # Formulation metadata
 
