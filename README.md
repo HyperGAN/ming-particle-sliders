@@ -1,6 +1,6 @@
 # Ming-Image Design-Layer particle sliders
 
-Fresh fits use core 0.18.0, ParticleGAN 0.18.0 (`unified_v20`) and the
+Fresh fits use core 0.18.1, ParticleGAN 0.18.1 (`unified_v20`) and the
 `particle-joint2-r16-v1` recipe, the current leaderboard winner. The native
 Design-Layer transformer has Q/K/V/O projections in its noise refiner,
 context refiner and main blocks. Each gets a rank-16 shared-net branch with its
@@ -69,7 +69,7 @@ Product repository for particle sliders on
 The layout follows [anima-particle-sliders](https://github.com/HyperGAN/anima-particle-sliders)
 and [krea2-particle-sliders](https://github.com/HyperGAN/krea2-particle-sliders):
 this repo owns the Hub id, the ComfyUI node, and the train/infer entrypoints.
-[particle-sliders-core](https://github.com/HyperGAN/particle-sliders/tree/9700a8efb031fb0f52380578ab9a4ec8e9c1393a/packages/particle-sliders-core)
+[particle-sliders-core](https://github.com/HyperGAN/particle-sliders/tree/9e3a89867cf98109c0cc8e8ef7800449697bfdd9/packages/particle-sliders-core)
 owns gmix (`gmix_formulation()`) and `winning_formulation()`.
 
 The installed CLI and ComfyUI surfaces remain a product scaffold. An
@@ -101,7 +101,7 @@ python -m pip install .
 ```
 
 This installs the stable product and the exact core dependency recorded in
-[`requirements.txt`](requirements.txt). The product pins `particlegan==0.18.0`. Train, infer, and
+[`requirements.txt`](requirements.txt). The product pins `particlegan==0.18.1`. Train, infer, and
 Comfy call `particle_sliders.winning_formulation` and then `stamp.require()`
 to check metadata. They do not construct or execute a GAN, routed adapter,
 critic, or regularizer. Every check also verifies the installed core version,
@@ -109,7 +109,7 @@ immutable origin and locked source hashes. The wheel includes its lock records.
 The formulation note is [FORMULATION.md](FORMULATION.md). The pin record is
 [core.lock.json](core.lock.json).
 
-The metadata scaffold and its lock record use shared core 0.18.0 (`9700a8ef`, `gmix_formulation()`) with ParticleGAN 0.18.0;
+The metadata scaffold and its lock record use shared core 0.18.1 (`9e3a8986`, `gmix_formulation()`) with ParticleGAN 0.18.1;
 fresh paired fits use the same core with joint2 (see above). The historical core 0.3.0 scaffold pin is preserved separately in
 the lock record. This updates metadata compatibility; it does not enable
 native Ming execution or retarget any training run or checkpoint.
@@ -175,8 +175,8 @@ weights.
 
 Install the default CLI and ComfyUI scaffold from the project root. Build the
 isolated native candidate with `scripts/build_native_candidate.py` and install
-the resulting wheel in a separate environment. Both packages pin core 0.18.0
-and ParticleGAN 0.18.0. The [prior installation record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg094-current.md)
+the resulting wheel in a separate environment. Both packages pin core 0.18.1
+and ParticleGAN 0.18.1. The [prior installation record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg094-current.md)
 retains the earlier source and checkpoint boundaries.
 
 ## Scoped cached initialization
