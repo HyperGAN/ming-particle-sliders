@@ -3,7 +3,6 @@ import hashlib
 from importlib.metadata import distribution, PackageNotFoundError
 from importlib.resources import files
 import json
-from pathlib import Path
 
 
 class CohortError(RuntimeError):
@@ -40,7 +39,7 @@ def product_identity():
         identity = _json(files(__package__).joinpath('identity.json').read_text(), 'product identity')
         expected = {
             'ming': ('ming-particle-sliders', '0.2.1', 'public-current-engine', 'ming-particle-sliders-native',
-                     'a21a66879f1389a423543e0dfbe4689bf9a3497c279459ca3f26aad6cdc9e7d2'),
+                     '2478313b6bbcfc0bb00ff9aa9e438704a91c2276306754c7d69b9f07e35df1b6'),
         }
         namespace = __package__.rsplit('.', 1)[-1]
         if namespace not in expected or tuple(identity.get(k) for k in ('distribution', 'version', 'profile', 'incompatible_distribution', 'lock_sha256')) != expected[namespace]:

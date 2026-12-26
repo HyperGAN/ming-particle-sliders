@@ -6,6 +6,7 @@ import torch
 from particle_sliders import joint2
 from particle_sliders.backends import ResponseRow
 from particle_sliders.engine import _hash
+from particle_sliders.export_v2 import EXPORT_V2, export_weights, verify_receipt
 
 from ming.constants import BASE_MODEL_ID
 from ming.native import UPSTREAM_COMMIT
@@ -60,7 +61,14 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
         assert expected.shape == (1, channels, frames, side, side)
         assert not torch.equal(expected, game.rows[0].neutral.reshape_as(expected))
     with open_training(model, rows, resume=full, **kwargs) as (game, _):
+        from ming.paired_cli import save_delivery
+
+        with pytest.raises(ValueError, match="must not replace"):
+            save_delivery(game, tmp_path / "FULL.pt", tmp_path / "FULL.pt")
         game.step()
+        assert _hash(game.state_dict()) == final
+        with export_weights(game, groups=[_hash(row.neutral["embeds"]) for row in rows]):
+            delivered = game.evaluate(0)
         assert _hash(game.state_dict()) == final
     with open_inference(model, raw, fixture=True, model_identity=identity) as backend:
         actual = backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep)
@@ -106,10 +114,14 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
 
     args = ["--config", str(config), "--out", str(out)]
     assert train_main(args + ["--stop-after", "1"], owner=staged) == 0
+    assert verify_receipt(out/"RAW.pt")["completed_steps"] == 1
     assert train_main(args + ["--resume", str(out/"FULL.pt")], owner=staged) == 0
+    state = torch.load(out/"FULL.pt", weights_only=True)
+    assert _hash(state["game"]) == final and state["export_policy"] == EXPORT_V2
+    assert verify_receipt(out/"RAW.pt")["completed_steps"] == 2
     assert infer_main(["--config", str(config), "--out", str(tmp_path/"velocity.pt"),
                        "--raw", str(out/"RAW.pt")], owner=staged_infer) == 0
-    assert torch.equal(torch.load(tmp_path/"velocity.pt", weights_only=True), expected)
+    assert torch.equal(torch.load(tmp_path/"velocity.pt", weights_only=True), delivered)
 
 
 def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
