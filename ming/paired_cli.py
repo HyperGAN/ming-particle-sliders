@@ -5,6 +5,28 @@ import json
 from pathlib import Path
 
 
+def save_delivery(game, full_path, raw_path):
+    """Serialize the live ordered-frame adapter, keeping the original FULL untouched."""
+    from hashlib import file_digest
+    from particle_sliders.engine import _hash
+    from particle_sliders.export_receipt import receipt_path
+    from particle_sliders.export_v2 import export_weights, write_receipt
+    from particle_sliders.lifecycle import atomic_save
+
+    if Path(full_path).resolve() in (Path(raw_path).resolve(), receipt_path(raw_path).resolve()):
+        raise ValueError("Ming delivery must not replace its FULL")
+
+    # Identical text conditioning shares one fold across latent seeds, frames and timesteps.
+    def group(index, prepared):
+        return _hash(prepared.row.neutral["embeds"])
+
+    with Path(full_path).open("rb") as stream:
+        digest = file_digest(stream, "sha256").hexdigest()
+    with export_weights(game, groups=group) as receipt:
+        atomic_save(raw_path, dict(game.export_state_dict(), export_policy=receipt["policy"]))
+    write_receipt(raw_path, dict(receipt, full_sha256=digest, completed_steps=game.completed_steps))
+
+
 def resolve_owner(owner, name, parser):
     if owner is not None:
         return owner
@@ -37,6 +59,15 @@ def main(argv=None, *, owner=None):
     resume = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
     if resume is not None and resume["config"] != cfg:
         raise ValueError("Ming FULL belongs to another run or budget")
+    policy = {}
+    if resume is None or "export_policy" in resume:
+        from particle_sliders.export_v2 import EXPORT_V2
+        from particle_sliders.paired_profiles import FRESH
+
+        if resume is not None and (resume["export_policy"] != EXPORT_V2 or
+                                   resume["initialization"]["formulation"] != FRESH):
+            raise ValueError("Invalid Ming export policy")
+        policy["export_policy"] = EXPORT_V2
     steps = cfg.get("steps", 1600)
     stop = args.stop_after if args.stop_after is not None else steps
     if not 1 <= stop <= steps:
@@ -49,10 +80,15 @@ def main(argv=None, *, owner=None):
                                              batch=cfg.get("batch", 2)) as (game, report):
         if stop < game.completed_steps:
             raise ValueError("Ming stop precedes the supplied FULL")
+        if game.completed_steps == stop and not full_path.exists():
+            atomic_save(full_path, resume)
         while game.completed_steps < stop:
             game.step()
-            atomic_save(full_path, dict(game=game.state_dict(), initialization=report, config=cfg))
-        atomic_save(args.out / "RAW.pt", game.export_state_dict())
+            atomic_save(full_path, dict(game=game.state_dict(), initialization=report, config=cfg, **policy))
+        if policy:
+            save_delivery(game, full_path, args.out / "RAW.pt")
+        else:
+            atomic_save(args.out / "RAW.pt", game.export_state_dict())
     return 0
 
 def inference(argv=None, *, owner=None):
@@ -77,6 +113,11 @@ def inference(argv=None, *, owner=None):
     owner = resolve_owner(owner, args.owner, parser)
     cfg = json.loads(args.config.read_text())
     raw = torch.load(args.raw, map_location="cpu", weights_only=True)
+    if "export_policy" in raw:
+        from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+        if raw["export_policy"] != EXPORT_V2:
+            raise ValueError("Invalid Ming export policy")
+        verify_receipt(args.raw)
     if args.out.exists():
         raise FileExistsError(args.out)
     with owner(cfg) as staged:
