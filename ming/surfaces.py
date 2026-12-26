@@ -4,13 +4,13 @@ Game math is not defined here. Call ``stamp()``.
 """
 
 from .cohort import CohortError, require_cohort
-from .constants import BASE_MODEL_ID
+from .constants import BASE_MODEL_ID as BASE_MODEL_ID
 
 # Upstream base. Not the product weight repo.
 
 
 def winning_formulation():
-    """The scaffold's gmix stamp, as admitted by core.lock.json (core d19d5736).
+    """The scaffold's gmix stamp, as admitted by core.lock.json (core 0fcc428a).
 
     Core 0.17.0 moved the shared ``winning_formulation()`` to joint2; the
     gmix scaffold names its stamp explicitly. On older cores, which predate

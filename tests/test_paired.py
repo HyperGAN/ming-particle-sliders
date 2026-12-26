@@ -3,8 +3,10 @@ from copy import deepcopy
 
 import pytest
 import torch
+from particle_sliders import joint2
 from particle_sliders.backends import ResponseRow
 from particle_sliders.engine import _hash
+from particle_sliders.export_v2 import EXPORT_V2, export_weights, verify_receipt
 
 from ming.constants import BASE_MODEL_ID
 from ming.native import UPSTREAM_COMMIT
@@ -38,7 +40,7 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
     model, identity, rows = native_case(channels, frames, side)
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
-        assert game.signature["pg_version"] == "0.17.0"
+        assert game.signature["pg_version"] == "0.18.1"
         assert game.signature["formulation"]["formulation"] == report["formulation"] == "particle-joint2-r16-v1"
         assert game.signature["formulation"]["critic"] == "joint2" and hasattr(game.network, "net")
         assert game.network.particles.shape == (256, 4) and len(game.network.names) == 12
@@ -59,11 +61,28 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
         assert expected.shape == (1, channels, frames, side, side)
         assert not torch.equal(expected, game.rows[0].neutral.reshape_as(expected))
     with open_training(model, rows, resume=full, **kwargs) as (game, _):
+        from ming.paired_cli import save_delivery
+
+        with pytest.raises(ValueError, match="must not replace"):
+            save_delivery(game, tmp_path / "FULL.pt", tmp_path / "FULL.pt")
         game.step()
+        assert _hash(game.state_dict()) == final
+        with export_weights(game, groups=[_hash(row.neutral["embeds"]) for row in rows]):
+            delivered = game.evaluate(0)
         assert _hash(game.state_dict()) == final
     with open_inference(model, raw, fixture=True, model_identity=identity) as backend:
         actual = backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep)
         assert torch.equal(actual, expected)
+    archived = deepcopy(raw)
+    config = archived["config"]
+    config["pg_version"] = "0.17.0"
+    config["backend"]["formulation"] = config["formulation"] = joint2.geometry(pg_version="0.17.0")
+    with open_inference(model, archived, fixture=True, model_identity=identity) as backend:
+        assert torch.equal(backend.velocity(rows[0].neutral, rows[0].latent, rows[0].timestep), expected)
+    config["pg_version"] = "0.18.1"
+    with pytest.raises(ValueError, match="architecture"):
+        with open_inference(model, archived, fixture=True, model_identity=identity):
+            pass
     malformed = deepcopy(raw)
     malformed["config"]["backend"]["native_response_shape"][2] += 1
     with pytest.raises(ValueError, match="geometry disagree"):
@@ -95,10 +114,14 @@ def test_tiny_native_ordered_frames_and_raw(tmp_path, channels, frames, side):
 
     args = ["--config", str(config), "--out", str(out)]
     assert train_main(args + ["--stop-after", "1"], owner=staged) == 0
+    assert verify_receipt(out/"RAW.pt")["completed_steps"] == 1
     assert train_main(args + ["--resume", str(out/"FULL.pt")], owner=staged) == 0
+    state = torch.load(out/"FULL.pt", weights_only=True)
+    assert _hash(state["game"]) == final and state["export_policy"] == EXPORT_V2
+    assert verify_receipt(out/"RAW.pt")["completed_steps"] == 2
     assert infer_main(["--config", str(config), "--out", str(tmp_path/"velocity.pt"),
                        "--raw", str(out/"RAW.pt")], owner=staged_infer) == 0
-    assert torch.equal(torch.load(tmp_path/"velocity.pt", weights_only=True), expected)
+    assert torch.equal(torch.load(tmp_path/"velocity.pt", weights_only=True), delivered)
 
 
 def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
@@ -109,12 +132,12 @@ def test_paired_entry_points_load_current_full_and_raw(tmp_path, capsys):
 
     assert train_main(["--dry-run"]) == 0
     printed = capsys.readouterr().out
-    assert '"preset": "unified_v17"' in printed and '"formulation": "particle-joint2-r16-v1"' in printed
+    assert '"preset": "unified_v20"' in printed and '"formulation": "particle-joint2-r16-v1"' in printed
     model, identity, rows = native_case(2, 2, 4)
     kwargs = dict(model_identity=identity, fixture=True, steps=2, seed=11)
     with open_training(model, rows, **kwargs) as (game, report):
-        assert game.signature["pg_version"] == "0.17.0"
-        assert game.recipe.effective_critic_formulation == "unified_v17"
+        assert game.signature["pg_version"] == "0.18.1"
+        assert game.recipe.effective_critic_formulation == "unified_v20"
         expected = game.evaluate(0)
         full = dict(game=deepcopy(game.state_dict()), initialization=report)
         raw = tmp_path / "RAW.pt"

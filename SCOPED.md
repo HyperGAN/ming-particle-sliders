@@ -2,19 +2,19 @@
 
 `ming_native_scoped` is a separate helper distribution, `ming-particle-sliders-explicit-scoped==0.1.0`, installed beside the exact isolated `ming-particle-sliders-native==0.2.0.dev3` namespace. It does not add a route to the default `ming` wheel, change `ming-train`, `ming-infer` or ComfyUI, or make the default scaffold execute a GAN. The default and isolated native product distributions must remain in separate environments, as the original guard requires.
 
-The installed-helper suite covers a tiny update, whole-state resume and RAW inference. The genuine owning RECORD, original core577/native7/PG68 Source and origin checks passed. This establishes that software scope only. For this NEW fresh profile, pretrained Ming, authentic native completed-cache availability, finished RGBA rendering, a stable CLI, CUDA execution and the public installation route remain unqualified. Existing native proofs and finished-output evidence keep their original scope. Publishing the unchanged Source does not repeat or expand those observations.
+The installed-helper CPU suite covers initialization, a tiny update, whole-state resume and RAW inference. It checks installed files against package records and verifies the native and shared runtime sources. Pretrained Ming, authentic completed caches, finished RGBA rendering, a stable CLI, CUDA execution and public installation remain unqualified. Existing native proofs and finished-output evidence keep their original scope.
 
 ## Original laws and saved results
 
-Fresh mode uses the original attached LoRA Modules and Parameter objects. Its down matrices receive the public PG0.11.1 deterministic QR initializer at the actual original Kaiming `a=1` scale (variance `1/fan_in`); UP stays exactly zero. The original ordered HNDL critic is constructor KEEP. This native adapter-only route has no particle bank or router. A receipt participates in the immutable game signature before optimizer creation. The original full ordered velocity fields, constant-one conditions, response scale1, public recipe/noise, optimizer formula and requested native geometry remain.
+Fresh mode uses the original attached LoRA Modules and Parameter objects. Its down matrices receive the public PG0.18.1 deterministic QR initializer at the actual original Kaiming `a=1` scale (variance `1/fan_in`); UP stays exactly zero. The original ordered HNDL critic is constructor KEEP. This native adapter-only route has no particle bank or router. A receipt participates in the immutable game signature before optimizer creation. The original full ordered velocity fields, constant-one conditions, response scale1, public recipe/noise, optimizer formula and requested native geometry remain.
 
 No model-weight EMA is permitted in training, saved states, exports or inference. Keep every completed search, RAW/FULL checkpoint, teacher response and first observation intact. Historical G0.012 and G0.036 remain tied at RAW32 with equal-case intended-effect gain0.04166666666666666 over four cases. G0.001 remains technical missing at28/32, not zero. This fresh-only opt-in does not retag or resume any old cohort and does not change rates, ties, defaults, eligibility or released weights. Use the original Source/profile for original saved packets; no migration is implied.
 
 ## Exact installed boundary
 
-The repository's existing `scripts/build_native_candidate.py` constructs the isolated native owner from the original profile files and lock. In this Source revision, its four copied Python/profile bodies, lock and two generated native identity bodies match the exact seven native leaves used in the local software observation. No native body or lock is changed by this addition.
+Run `scripts/build_native_candidate.py` from this checkout to build the isolated native wheel. It packages the current source files and `profiles/native-candidate.lock.json`, then records the lock digest in `ming_native/identity.json`. The scoped helper verifies the installed files, including the generated identity, against `profiles/scoped/src/ming_native_scoped/baseline.py`.
 
-Use a dedicated owned environment containing the exact original dependencies and metadata required by the unchanged native guard: core0.15.2 atec1161f5d74481be3540cb0dfa63d0e8f8b54e90 (or its exact admitted archive), PG0.11.1, HNDL0.10.0, and HyperGAN5f368a3770cf5bdae0448995c9f76e29af8049f7 with the original native runtime/dependency closure. Versions alone are insufficient: core origin, recursive Source/data, PG, HNDL/HyperGAN and original model-class checks remain active. The helper also verifies its own seven installed Python leaves against its genuine owning RECORD. An editable Source path or hand-written RECORD is not an installation substitute.
+Use a dedicated environment with `particle-sliders-core==0.18.1` at `9e3a89867cf98109c0cc8e8ef7800449697bfdd9` (or its exact admitted archive), `particlegan==0.18.1`, `hndl==0.10.0` and HyperGAN at `872f00cf5535280c3eb54c18cd1ba1f2b01f1922`. The native guard checks the core origin, recursive source and data files, ParticleGAN, HNDL, HyperGAN and model classes. The helper verifies its installed Python files against the wheel's `RECORD`.
 
 With those exact prerequisites already present, the existing native builder and the separate helper can be installed into that owned environment:
 
@@ -22,10 +22,10 @@ With those exact prerequisites already present, the existing native builder and 
 python scripts/build_native_candidate.py --output-dir "$NATIVE_WHEEL_DIRECTORY"
 # Select the actual one native wheel built above; do not install the default product here.
 python -m pip install --no-deps "$NATIVE_WHEEL_PATH"
-python -m pip install --no-deps ./profiles/explicit-cached-scoped
+python -m pip install --no-deps ./profiles/scoped
 ```
 
-These are software packaging commands, not model-load/train/render commands. They do not fetch or qualify model weights or produce a native cache. Original native/public artifact availability and execution must be checked at the actual installation boundary; no resolver substitution, guard patch or current-core overlay is authorized. The helper's source package lives in `profiles/explicit-cached-scoped`; the root default wheel stays unchanged. The root historical sdist manifest does not promise to include that standalone subproject's pyproject.toml, so use a full Source checkout or a separately built helper artifact rather than treating the default wheel as the helper.
+These are software packaging commands, not model-load/train/render commands. They do not fetch or qualify model weights or produce a native cache. Original native/public artifact availability and execution must be checked at the actual installation boundary; no resolver substitution, guard patch or current-core overlay is authorized. The helper's source package lives in `profiles/scoped`; the root default wheel stays unchanged. The root historical sdist manifest does not promise to include that standalone subproject's pyproject.toml, so use a full Source checkout or a separately built helper artifact rather than treating the default wheel as the helper.
 
 ## Completed cache and explicit owner
 
@@ -44,7 +44,7 @@ from ming_native_scoped import open_training, open_inference, save_prepared_cach
 from ming_native_scoped.api import configuration
 
 config = configuration({
-    "pg_version": "0.11.1", "rank": rank, "alpha": alpha, "seed": seed,
+    "pg_version": "0.18.1", "rank": rank, "alpha": alpha, "seed": seed,
     "response_shape": full_response_shape, "batch_size": batch_size,
     "steps": horizon, "lr": chosen_lr, "d_lr_mult": chosen_d_mult,
     "critic_width": critic_width,
@@ -86,6 +86,10 @@ Closing blocks further ML immediately, removes only exact owned callbacks/forwar
 
 ## Retained software evidence
 
-The unchanged four-case fixture is under `profiles/explicit-cached-scoped/tests/`. It covers same-Parameter initialization/zeroUP/critic KEEP before optimizers, a1 QR and ambient RNG, one original update plus full-state resume and RAW skip-init, and early refusal/retryable foreign-safe cleanup. Local actual29087 completed4/0/0/0 and closed with resource0; those results are retained rather than rerun for publication.
+The original four-case observation (local actual29087) is retained with its original source and runtime. The current suite in `profiles/scoped/tests/` also covers refusal of all-neutral caches and signed RAW merging.
 
-The root existing pytest configuration still selects only its original tests. The new fixture requires the genuinely installed helper/native owners and an isolated temporary working directory/config without inherited Source pythonpath, conftest or plugin autoload. An editable root-package test run is not the installed helper's ownership qualification. No new native or numerical test is authorized by this documentation.
+Root pytest selects only the default tests. To check the installed helper and native wheel, run the following from a separate temporary directory in their dedicated environment. Set `MING_ROOT` to the absolute path to this checkout.
+
+```bash
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -I -m pytest -c /dev/null --import-mode=importlib "$MING_ROOT/profiles/scoped/tests"
+```

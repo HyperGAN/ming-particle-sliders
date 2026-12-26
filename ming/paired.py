@@ -205,9 +205,10 @@ def open_inference(model, raw, *, model_identity, fixture=False):
     from particle_sliders.engine import _validate_module
     config = raw["config"]
     # Fresh RAWs carry the joint2 geometry; archived cycle28 RAWs keep loading.
+    geometry = config.get("formulation")
     formulation = next((name for name, stamp in PROFILES.items()
-                        if config.get("formulation") == stamp.geometry()), None)
-    if formulation is None:
+                        if stamp.matches_raw_geometry(geometry, pg_version=config.get("pg_version", ...))), None)
+    if formulation is None or config["backend"].get("formulation", geometry) != geometry:
         raise ValueError("Ming RAW has a different architecture, projection list or model")
     with attachment(model, model_identity, fixture=fixture, formulation=formulation) as backend:
         if (raw.get("schema") != "conditional-engine-adapter-v1" or

@@ -1,7 +1,6 @@
 """Installed resource/source admission and historical default separation."""
 from importlib.metadata import distribution
 from importlib.resources import files
-import json
 from pathlib import Path
 
 import pytest
@@ -11,7 +10,7 @@ from ming import cohort
 
 def test_packaged_public_lock_is_exact_root_lock():
     assert files('ming').joinpath('core.lock.json').read_bytes() == (Path(__file__).resolve().parents[1] / 'core.lock.json').read_bytes()
-    assert cohort.require_cohort()['commit'] == 'd19d573645001a4bdffebe933d79911319965d21'
+    assert cohort.require_cohort()['commit'] == '0fcc428add5f94378cf57e7170c682d20b814b50'
 
 
 @pytest.mark.parametrize('damage', ['version', 'origin', 'source'])

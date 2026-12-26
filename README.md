@@ -1,6 +1,6 @@
 # Ming-Image Design-Layer particle sliders
 
-Fresh fits use core 0.17.0, ParticleGAN 0.17.0 (`unified_v17`) and the
+Fresh fits use core 0.18.1, ParticleGAN 0.18.1 (`unified_v20`) and the
 `particle-joint2-r16-v1` recipe, the current leaderboard winner. The native
 Design-Layer transformer has Q/K/V/O projections in its noise refiner,
 context refiner and main blocks. Each gets a rank-16 shared-net branch with its
@@ -30,13 +30,20 @@ ownership and cache provision remain with the external model runner.
 
 ```python
 from ming.paired import open_training, open_inference
+from ming.paired_cli import save_delivery
+from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+from particle_sliders.lifecycle import atomic_save
+import torch
 
 with open_training(model, rows, model_identity=identity, steps=1600) as (game, initialization):
     while game.completed_steps < 1600:
         game.step()
-    full = {"game": game.state_dict(), "initialization": initialization}
-    raw = game.export_state_dict()
+    full = {"game": game.state_dict(), "initialization": initialization, "export_policy": EXPORT_V2}
+    atomic_save("FULL.pt", full)
+    save_delivery(game, "FULL.pt", "RAW.pt")
 
+verify_receipt("RAW.pt")
+raw = torch.load("RAW.pt", weights_only=True)
 with open_inference(model, raw, model_identity=identity) as runner:
     velocity = runner.velocity(row.neutral, row.latent, row.timestep, scale=1.)
 ```
@@ -46,6 +53,10 @@ with open_inference(model, raw, model_identity=identity) as runner:
 yields the named `model`, `rows` and `model_identity` arguments. Run
 `ming-train --owner NAME --config CONFIG.json --out RUN` to save FULL after
 every update and RAW on completion. Use `--resume RUN/FULL.pt` to continue.
+Fresh fits apply Export v2 to the delivered RAW using the ordered training
+velocities. Keep `RAW.pt.export-v2.json` with that file. The receipt binds the
+delivered bytes to the unmodified FULL and reports whether the gate accepted
+the correction. Resuming an untagged FULL keeps its original export policy.
 `ming-infer --owner NAME --config INPUT.json --raw RUN/RAW.pt --out response.pt`
 uses an owner that yields the model, its identity and one native `row`.
 With pinned upstream source available the CPU regression runs two updates
@@ -69,7 +80,7 @@ Product repository for particle sliders on
 The layout follows [anima-particle-sliders](https://github.com/HyperGAN/anima-particle-sliders)
 and [krea2-particle-sliders](https://github.com/HyperGAN/krea2-particle-sliders):
 this repo owns the Hub id, the ComfyUI node, and the train/infer entrypoints.
-[particle-sliders-core](https://github.com/HyperGAN/particle-sliders/tree/d19d573645001a4bdffebe933d79911319965d21/packages/particle-sliders-core)
+[particle-sliders-core](https://github.com/HyperGAN/particle-sliders/tree/0fcc428add5f94378cf57e7170c682d20b814b50/packages/particle-sliders-core)
 owns gmix (`gmix_formulation()`) and `winning_formulation()`.
 
 The installed CLI and ComfyUI surfaces remain a product scaffold. An
@@ -78,10 +89,9 @@ model glue to the real shared response/GAN APIs. Its isolated current candidate 
 CPU fixtures. Pretrained Ming, multiframe training and production sampling
 remain unqualified. No slider weights or sample gallery are available.
 
-New training and evaluation must use raw current weights, as must exports and
-inference. Do not add weight EMA, checkpoint averaging or an EMA comparison.
-The explicit native game binding exports RAW state and exposes no host EMA
-setting or EMA-selection interface.
+Training and evaluation use current weights with EMA disabled. Fresh Joint2
+delivery starts from those weights and applies Export v2. Use the saved
+adapter for inference, strength selection and any downstream teacher.
 Historical source cohorts and qualification records retain their original scope.
 
 ## Base model
@@ -101,8 +111,7 @@ python -m pip install .
 ```
 
 This installs the stable product and the exact core dependency recorded in
-[`requirements.txt`](requirements.txt). The core installs `particlegan`
-0.11.1. Train, infer, and
+[`requirements.txt`](requirements.txt). The product pins `particlegan==0.18.1`. Train, infer, and
 Comfy call `particle_sliders.winning_formulation` and then `stamp.require()`
 to check metadata. They do not construct or execute a GAN, routed adapter,
 critic, or regularizer. Every check also verifies the installed core version,
@@ -110,7 +119,7 @@ immutable origin and locked source hashes. The wheel includes its lock records.
 The formulation note is [FORMULATION.md](FORMULATION.md). The pin record is
 [core.lock.json](core.lock.json).
 
-The metadata scaffold and its lock record use shared core 0.17.0 (`d19d5736`, `gmix_formulation()`) with ParticleGAN 0.17.0;
+The metadata scaffold and its lock record use shared core 0.18.1 (`0fcc428a`, `gmix_formulation()`) with ParticleGAN 0.18.1;
 fresh paired fits use the same core with joint2 (see above). The historical core 0.3.0 scaffold pin is preserved separately in
 the lock record. This updates metadata compatibility; it does not enable
 native Ming execution or retarget any training run or checkpoint.
@@ -176,8 +185,8 @@ weights.
 
 Install the default CLI and ComfyUI scaffold from the project root. Build the
 isolated native candidate with `scripts/build_native_candidate.py` and install
-the resulting wheel in a separate environment. Both packages pin core 0.15.2
-and ParticleGAN 0.11.1. The [prior installation record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg094-current.md)
+the resulting wheel in a separate environment. Both packages pin core 0.18.1
+and ParticleGAN 0.18.1. The [prior installation record](https://github.com/HyperGAN/ming-particle-sliders/blob/0405b08e33c988508bc93fb8cada1caec1fd766a/docs/pg094-current.md)
 retains the earlier source and checkpoint boundaries.
 
 ## Scoped cached initialization
